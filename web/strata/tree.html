@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strata: Tree of Life, trace any animal back to the first animals</title>
+<meta name="description" content="A branching tree of animal life over 700 million years. Click any animal, including humans, to trace its ancestry.">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.thead{margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.picks{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.search{background:var(--slate);border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;min-width:220px;color:var(--bone)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;margin-top:16px;align-items:start}
+@media (max-width:1050px){.tgrid{grid-template-columns:1fr}}
+.treecard{padding:0;overflow:auto;max-height:calc(100vh - 230px);min-height:420px}
+#tree{display:block;min-width:900px}
+#tree text{font-family:var(--sans)}
+.lnk{fill:none;stroke:#8a7a62;stroke-width:1.6;transition:stroke .2s,opacity .2s}
+.lnk.ext{stroke-dasharray:none;stroke:#6f6352}
+.lab{fill:#cdbd9c;font-size:12.5px;cursor:pointer;paint-order:stroke;stroke:#1b1611;stroke-width:4px;stroke-linejoin:round}
+.lab.ext{fill:#9a8b74;font-style:italic}
+.ilab{fill:#a8987f;font-size:10.5px;letter-spacing:.04em;cursor:pointer;paint-order:stroke;stroke:#1b1611;stroke-width:4px;stroke-linejoin:round}
+.nd{fill:#14100c;stroke:#cdbd9c;stroke-width:1.5;cursor:pointer}
+.hit{fill:transparent;cursor:pointer}
+.sel .lnk{opacity:.35}
+.sel .lnk.on{opacity:1;stroke:#93b36b;stroke-width:3}
+.sel .lab,.sel .ilab{opacity:.45}
+.sel .lab.on,.sel .ilab.on{opacity:1;fill:#efe2c4;font-weight:600}
+.sel .nd.on{stroke:#93b36b;fill:#93b36b}
+.dead{opacity:.28}
+.panel{position:sticky;top:12px;display:grid;gap:14px}
+.pcard{padding:16px 18px}
+.lineage{list-style:none;margin:10px 0 0;padding:0;position:relative}
+.lineage::before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--moss-d)}
+.lineage li{position:relative;padding:3px 0 3px 20px;font-size:13px;cursor:pointer;color:var(--bone-2)}
+.lineage li::before{content:"";position:absolute;left:1px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--soil);border:2px solid var(--moss)}
+.lineage li:last-child{color:var(--bone);font-weight:600}
+.lineage li small{color:var(--muted);margin-left:6px;font-weight:400}
+.lineage li:hover{color:var(--bone)}
+.alive{font-size:12.5px;color:var(--muted);padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;left:0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="thead">
+    <div><div class="eyebrow">Tree of Life</div><h1>Every animal is family</h1>
+    <p class="lede">A simplified, time-scaled tree of animal life. Branches start when a group split off. Branches that stop short went extinct. Click any animal to trace its line back 700 million years, then scrub the timeline to see which groups were alive.</p></div>
+  </div>
+  <div class="picks" id="picks">
+    <input class="search" id="search" list="names" placeholder="Find an animal…" aria-label="Find an animal"><datalist id="names"></datalist>
+  </div>
+  <section class="tgrid">
+    <div class="card treecard" id="treecard"><div class="alive" id="alive"></div><svg id="tree" role="img" aria-label="Tree of animal life"></svg></div>
+    <aside class="panel" id="panel"></aside>
+  </section>
+  <footer class="foot">
+    <p><b>About the tree.</b> Branching times are approximate, from the fossil record and molecular clocks; scientists still debate many of them, and the exact position of some groups (turtles, ichthyosaurs, sponges) is uncertain. The time axis is stretched toward the present so recent branches, like ours, have room. Photos are from Wikimedia Commons, each credited with its license.</p>
+  </footer>
+</main>
+<script src="assets/common.js"></script>
+<script src="data/photos.js"></script>
+<script src="data/gallery.js"></script>
+<script src="data/tree.js"></script>
+<script>
+const S = STRATA;
+S.header("tree");
+const NS = "http://www.w3.org/2000/svg";
+// flatten
+let all = [], leaves = [], id = 0;
+(function walk(n, parent, depth){ n.id = id++; n.parent = parent; n.depth = depth; all.push(n); if (!n.kids.length) leaves.push(n); n.kids.forEach(k => walk(k, n, depth + 1)); })(TREE, null, 0);
+for (const n of all) if (n.parent && n.ma > n.parent.ma) console.warn("child older than parent:", n.name);
+const ROW = 23, TOP = 46, LEFT = 20;
+let W = 1000;
+const symlog = v => Math.sign(v) * Math.log1p(Math.abs(v) / 1.2);
+const X = ma => { const a = symlog(700), b = symlog(0); return LEFT + (a - symlog(ma)) / (a - b) * (W - LEFT - 210); };
+leaves.forEach((l, i) => l.y = TOP + 14 + i * ROW);
+(function setY(n){ if (n.kids.length){ n.kids.forEach(setY); n.y = (n.kids[0].y + n.kids[n.kids.length - 1].y) / 2; } })(TREE);
+const H = TOP + 30 + leaves.length * ROW;
+let selected = null, T = 0;
+
+function draw(){
+  const card = document.getElementById("treecard");
+  W = Math.max(900, card.clientWidth);
+  const svg = document.getElementById("tree");
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let s = "";
+  // period bands across the top and faint columns
+  for (const p of S.PERIODS){ const xa = X(Math.min(p.a, 700)), xb = X(p.b); s += `<rect x="${xa}" y="0" width="${xb - xa}" height="${H}" fill="${p.c}" opacity=".035"/><rect x="${xa}" y="6" width="${Math.max(.5, xb - xa - 1)}" height="8" rx="2" fill="${p.c}" opacity=".8"><title>${p.name}</title></rect>`; }
+  for (const v of [600, 400, 200, 100, 50, 20, 10, 5, 2, 1, 0]){ const x = X(v); s += `<line x1="${x}" y1="18" x2="${x}" y2="${H}" stroke="#efe2c4" stroke-opacity=".05"/><text x="${x}" y="32" text-anchor="middle" fill="#9a8b74" font-size="10.5">${v ? v + " Ma" : "Today"}</text>`; }
+  // links
+  const path = new Set(); if (selected){ let n = selected; while (n){ path.add(n.id); n = n.parent; } }
+  for (const n of all){
+    const x0 = X(n.ma), x1 = n.kids.length ? X(Math.min(...n.kids.map(k => k.ma))) : X(n.end || 0);
+    const on = path.has(n.id) ? " on" : "";
+    const alive = isAlive(n, T);
+    if (n.parent) s += `<path class="lnk${n.end ? " ext" : ""}${on}${alive ? "" : " dead"}" d="M${x0},${n.parent.y}V${n.y}H${x1}"/>`;
+    else s += `<path class="lnk${on}" d="M${x0 - 10},${n.y}H${x1}"/>`;
+  }
+  // labels and nodes
+  for (const n of all){
+    const on = path.has(n.id) ? " on" : "";
+    const alive = isAlive(n, T) ? "" : " dead";
+    if (n.kids.length){
+      const x = X(n.ma);
+      s += `<circle class="nd${on}${alive}" cx="${x}" cy="${n.y}" r="4.5" data-id="${n.id}"/><text class="ilab${on}${alive}" x="${x + 7}" y="${n.y - 6}" data-id="${n.id}">${S.esc(n.name)}</text>`;
+    } else {
+      const x = X(n.end || 0) + 8, ph = n.photo && PHOTOS[n.photo];
+      if (ph) s += `<clipPath id="c${n.id}"><circle cx="${x + 8}" cy="${n.y}" r="8"/></clipPath><image href="${ph.src}" x="${x}" y="${n.y - 8}" width="16" height="16" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${n.id})" class="${alive.trim()}"/><circle cx="${x + 8}" cy="${n.y}" r="8" fill="none" stroke="#4d4034"/>`;
+      s += `<text class="lab${n.end ? " ext" : ""}${on}${alive}" x="${x + (ph ? 22 : 0)}" y="${n.y + 4}" data-id="${n.id}">${S.esc(n.name)}${n.end ? " †" : ""}</text>`;
+    }
+    s += `<rect class="hit" x="${X(n.ma) - 6}" y="${n.y - 10}" width="${(n.kids.length ? 0 : (X(n.end || 0) - X(n.ma))) + 150}" height="20" data-id="${n.id}"/>`;
+  }
+  // time cursor
+  const xt = X(T);
+  s += `<line x1="${xt}" y1="16" x2="${xt}" y2="${H}" stroke="#d9a441" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${xt}" cy="16" r="4" fill="#d9a441"/>`;
+  svg.innerHTML = s;
+  svg.classList.toggle("sel", !!selected);
+  const n = all.filter(a => !a.kids.length && isAlive(a, T)).length;
+  document.getElementById("alive").innerHTML = `<b style="color:var(--bone)">${S.fmtMa(T)}</b> · ${n} of ${leaves.length} groups on this tree ${T < .001 ? "are alive today" : "had appeared and were still around"}. <span style="color:var(--ochre)">Dashed line</span> = the time on the scrubber.`;
+}
+function isAlive(n, t){ return n.ma >= t - 1e-9 && (n.kids.length > 0 || (n.end || 0) <= t + 1e-9); }
+
+function select(n, scroll){
+  selected = n; draw(); showPanel(n);
+  if (scroll){ const card = document.getElementById("treecard"); card.scrollTo({ top: Math.max(0, n.y - card.clientHeight / 2), left: Math.max(0, X(n.ma) - 200), behavior: "smooth" }); }
+  try { history.replaceState(null, "", "#" + encodeURIComponent(n.name)); } catch(e){}
+}
+function showPanel(n){
+  const line = []; let p = n; while (p){ line.unshift(p); p = p.parent; }
+  const span = n.end ? `${S.fmtShort(n.ma)} to ${S.fmtShort(n.end)} · extinct` : `Branched off ${S.fmtMa(n.ma).replace(" ago", "")} ago · alive today`;
+  document.getElementById("panel").innerHTML = `
+    <div class="card pcard"><div class="eyebrow">${n.common ? S.esc(n.common) : (n.kids.length ? "Group" : "Animal")}</div><h2 style="margin-top:4px">${S.esc(n.name)}</h2>
+      <div class="small muted" style="margin-top:4px">${span}</div><p style="color:var(--bone-2);margin:.6em 0 0;font-size:14px">${S.esc(n.desc || "")}</p>
+      ${n.morph ? `<a class="btn" style="display:inline-block;margin-top:12px;text-decoration:none" href="morph.html#${n.morph}">Watch it morph →</a>` : ""}</div>
+    ${n.photo ? S.photoCard(n.photo, n.name) : ""}
+    <div class="card pcard"><div class="eyebrow">${line.length - 1} branching steps back to the first animals</div><ol class="lineage">${line.map(a => `<li data-id="${a.id}">${S.esc(a.name)}<small>${S.fmtShort(a.ma)}</small></li>`).join("")}</ol></div>`;
+}
+document.getElementById("tree").addEventListener("click", e => { const t = e.target.closest("[data-id]"); if (t) select(all[+t.dataset.id]); });
+document.getElementById("panel").addEventListener("click", e => { const t = e.target.closest("li[data-id]"); if (t) select(all[+t.dataset.id], true); });
+const picks = ["Humans", "Modern birds", "Whales & dolphins", "Horses", "Tyrannosaurus rex", "Octopus & squid", "Trilobites"];
+document.getElementById("picks").insertAdjacentHTML("beforeend", picks.map(p => `<button class="btn" data-n="${S.esc(p)}">${S.esc(p)}</button>`).join(""));
+document.getElementById("picks").addEventListener("click", e => { const b = e.target.closest("button[data-n]"); if (b) select(all.find(a => a.name === b.dataset.n), true); });
+document.getElementById("names").innerHTML = all.map(a => `<option value="${S.esc(a.name)}">`).join("");
+document.getElementById("search").addEventListener("change", e => { const q = e.target.value.trim().toLowerCase(); const n = all.find(a => a.name.toLowerCase() === q) || all.find(a => (a.name + " " + (a.common || "")).toLowerCase().includes(q)); if (n) select(n, true); });
+
+const scrub = S.Scrubber({ domain: [700, 0], value: 0, aria: "Time, 700 million years ago to today",
+  bands: S.PERIODS.map(p => ({ a: Math.min(p.a, 700), b: p.b, c: p.c, label: p.name, short: p.name[0] })),
+  axis: [700, 600, 500, 400, 300, 200, 100, 0].map(v => ({ v, label: v ? v + " Ma" : "Today", strong: true })),
+  speed: v => 10 + v * .05, step: 5, keyStep: (v, k) => v - k * (v < 10 ? .5 : 5),
+  label: v => `${S.fmtMa(v)}<i> · ${S.periodAt(Math.min(v, 634)).name}</i>`,
+  onChange: v => { T = v; requestAnimationFrame(draw); } });
+window.addEventListener("resize", draw);
+draw();
+const start = decodeURIComponent(location.hash.slice(1));
+select(all.find(a => a.name === start) || all.find(a => a.name === "Humans"), true);
+</script>
+</body>
+</html>

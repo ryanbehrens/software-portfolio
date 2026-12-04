@@ -1,0 +1,28 @@
+/* drawing styles for the rigs */
+.rig .bone{fill:url(#boneGrad);stroke:#4a3726;stroke-width:2.2;stroke-linejoin:round}
+.rig .bone.small{stroke-width:1.4}
+.rig .jaw{filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+.rig .suture{fill:none;stroke:#7b6248;stroke-width:1.1;stroke-dasharray:3 2.5;opacity:.7}
+.rig .faint{fill:none;stroke:#6b5440;stroke-width:1.2;opacity:.45}
+.rig .ridge{fill:#e6d4b0;stroke:#4a3726;stroke-width:1.6;stroke-linejoin:round}
+.rig .hole{fill:#2b2018;stroke:#4a3726;stroke-width:1.6}
+.rig .deep{fill:#120d09}
+.rig .tooth{fill:#f6efe0;stroke:#5a4632;stroke-width:1.1;stroke-linejoin:round}
+.rig .skin{fill:url(#skinGrad);stroke:#3a2a1c;stroke-width:2;stroke-linejoin:round}
+.rig .back{filter:brightness(.72)}
+.rig .feather{fill:#c98f55;stroke:#5a3a1e;stroke-width:1}
+.rig .limb{fill:none;stroke:#3a2a1c;stroke-linecap:round;stroke-linejoin:round}
+.rig .claw{fill:none;stroke:#1d140c;stroke-linecap:round}
+.rig .beak{fill:#e0b44a;stroke:#5a3a10;stroke-width:1.6;stroke-linejoin:round}
+.rig .eye{fill:#17110c}
+.rig .glint{fill:#fff;opacity:.85}
+.rig .line{fill:none;stroke:#3a2a1c;stroke-width:1.8;stroke-linecap:round}
+.rig .belly{fill:#f1dfbf;stroke:none}
+.rig .hair{fill:#5b3d25;stroke:#2e1f12;stroke-width:1.5}
+.rig .hoof{fill:#3a2a1c;stroke:#1d140c;stroke-width:1}
+.rig .toe{fill:none;stroke:#3a2a1c;stroke-linecap:round}
+.rig .fin{fill:#b98d5f;stroke:#4a3420;stroke-width:1.4;stroke-linejoin:round;fill-opacity:.85}
+.rig .ridge.soft{fill:#e9d9b8;stroke-width:1.1;stroke-opacity:.7}
+.rig .ridge{fill:url(#boneGrad)}
+.rig .covert{fill:#a8774a;stroke:#5a3a1e;stroke-width:1}
+.rig .tailf{fill:#b07a48}

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strata: Then &amp; Now, Earth's great crises compared with today</title>
+<meta name="description" content="Earth has been hotter, but it has rarely changed this fast. Compare today's warming and carbon emissions with the Great Dying, the PETM hothouse and the end of the last ice age.">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{padding-bottom:40px}
+.hero2{margin-top:26px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:end}
+@media (max-width:900px){.hero2{grid-template-columns:1fr}}
+.hero2 h1{font-size:clamp(30px,4vw,50px)}
+.hero2 h1 em{font-style:italic;color:var(--clay)}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{padding:14px 16px}
+.tile b{display:block;font-family:var(--display);font-size:clamp(24px,2.6vw,32px);font-weight:500;line-height:1.1}
+.tile span{display:block;font-size:12.5px;color:var(--bone-2);margin-top:4px}
+.tile small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.sec{margin-top:34px}
+.sec > p.lede{margin-bottom:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.panel{padding:18px}
+.panel h3{margin-bottom:4px}
+.bars{margin-top:14px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center}
+@media (max-width:560px){.bar{grid-template-columns:1fr}}
+.bar .nm{font-size:13px;color:var(--bone-2)}
+.bar .nm b{color:var(--bone);font-weight:600}
+.track2{position:relative;height:26px;background:rgba(0,0,0,.25);border-radius:7px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#6f6352,#a8957a);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.fill.today{background:linear-gradient(90deg,#a8322c,#ff5a36)}
+.fill.permian{background:linear-gradient(90deg,#6e2a22,#b5452f)}
+.val{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap}
+.scale-note{font-size:11.5px;color:var(--muted);margin-top:10px}
+.big-x{display:inline-flex;align-items:baseline;gap:6px;margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(208,120,74,.12);border:1px solid rgba(208,120,74,.35);color:#ffb08a;font-size:13.5px}
+.big-x b{font-family:var(--display);font-size:22px;color:#ff8a5c;font-weight:600}
+.chartcard{padding:18px}
+.chart-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+#race{display:block;width:100%;height:340px;margin-top:12px}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--bone-2);margin-top:8px}
+.legend2 i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px;margin-top:14px}
+.ev{padding:16px 18px;display:grid;gap:8px;border-top:4px solid var(--line-2)}
+.ev.extinction{border-top-color:#b5452f}.ev.warming{border-top-color:var(--ochre)}.ev.today{border-top-color:#ff5a36;background:linear-gradient(180deg,#2d1d16,var(--soil-2))}
+.ev h3{font-size:20px}
+.ev .when{font-size:12px;color:var(--muted)}
+.ev dl{margin:0;display:grid;gap:6px}
+.ev dt{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ev dd{margin:0;font-size:13.5px;color:var(--bone-2)}
+.ev .cmp{font-size:13.5px;background:rgba(255,255,255,.04);border-left:3px solid var(--clay);padding:8px 10px;border-radius:0 8px 8px 0;color:var(--bone)}
+.lost{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--bone-2)}
+.lost .meter{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.35);overflow:hidden}
+.lost .meter i{display:block;height:100%;background:linear-gradient(90deg,#b5452f,#e0472b)}
+.ev a.btn{justify-self:start;text-decoration:none;font-size:12.5px;padding:5px 12px}
+.same{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+@media (max-width:800px){.same{grid-template-columns:1fr}}
+.same ul{margin:8px 0 0;padding-left:18px;color:var(--bone-2);font-size:14px}
+.same li{margin:.4em 0}
+.srcs{font-size:12.5px;color:var(--muted)}
+.srcs li{margin:.3em 0}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero2">
+    <div>
+      <div class="eyebrow">Then &amp; Now</div>
+      <h1>Earth has been hotter. It has <em>rarely changed this fast.</em></h1>
+      <p class="lede">For most of the last 500 million years Earth was warmer, with more CO₂ in the air, than today. The danger isn't how high the numbers are. It's how fast they're moving, compared with the past events that reshaped life on Earth.</p>
+    </div>
+    <div class="now" id="nowTiles"></div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow">Speed test</div>
+    <h2 style="margin-top:4px">How fast was the change?</h2>
+    <div class="two" style="margin-top:14px">
+      <div class="card panel">
+        <h3>Carbon released per year</h3>
+        <p class="muted small" style="margin:0">Billions of tonnes of carbon (as CO₂ or methane) entering the air and oceans each year.</p>
+        <div class="bars" id="barsC"></div>
+        <div class="big-x" id="xC"></div>
+        <p class="scale-note">Bars use a stretched (logarithmic) scale so the small numbers stay visible; each step to the right is 10 times bigger.</p>
+      </div>
+      <div class="card panel">
+        <h3>Warming per century</h3>
+        <p class="muted small" style="margin:0">Average rise in global temperature over 100 years, while each event was under way.</p>
+        <div class="bars" id="barsW"></div>
+        <div class="big-x" id="xW"></div>
+        <p class="scale-note">The Great Dying isn't shown here: its timing isn't precise enough to give a per-century rate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="card chartcard">
+      <div class="chart-top">
+        <div><div class="eyebrow">Side by side</div><h2 style="margin-top:4px">Warming from the start of each event</h2>
+          <p class="muted small" style="margin:.3em 0 0;max-width:70ch">All three start at zero. Change the window to see each event on the same clock. Today's line is the measured global temperature since 1850.</p></div>
+        <div class="seg" id="win"><button data-w="200" aria-pressed="true">First 200 years</button><button data-w="10000" aria-pressed="false">10,000 years</button><button data-w="100000" aria-pressed="false">100,000 years</button></div>
+      </div>
+      <svg id="race" role="img" aria-label="Chart comparing warming over time for today, the PETM and the end of the last ice age"></svg>
+      <div class="legend2"><span><i style="background:#ff5a36"></i>Today (measured since 1850)</span><span><i style="background:#ff5a36;opacity:.45"></i>Projections to 2100 (about 2 to 3°C, depending on emissions)</span><span><i style="background:#d9a441"></i>PETM hothouse (simplified)</span><span><i style="background:#7fb8c8"></i>End of the last ice age (simplified)</span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow">Earth's great crises</div>
+    <h2 style="margin-top:4px">The Big Five mass extinctions, two great warmings, and today</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow">Putting it together</div>
+    <h2 style="margin-top:4px">What's the same, and what's different</h2>
+    <div class="same">
+      <div class="card panel"><h3>Like the past</h3><ul>
+        <li>Most of the worst extinctions came with huge, fast releases of carbon, mainly from giant volcanic eruptions, plus warming and acidic, oxygen-poor oceans.</li>
+        <li>CO₂ has controlled Earth's temperature across its whole history: the curve in Deep Time shows them rising and falling together.</li>
+        <li>Life recovered every time, but it took hundreds of thousands to millions of years.</li>
+      </ul></div>
+      <div class="card panel"><h3>Unlike the past</h3><ul>
+        <li>Today's carbon release is about 10 times faster than the PETM, the closest natural match in the last 66 million years.</li>
+        <li>Our starting point is an icehouse world with ice caps and low seas, which is the world our cities and farms were built for.</li>
+        <li>The total amount released so far is much smaller than in the Great Dying. How far it goes depends mostly on what we emit next.</li>
+        <li>Scientists don't expect a Venus-style "runaway" greenhouse on Earth. The risks they study are tipping points like ice-sheet loss, which play out over centuries.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>Sources.</b></p>
+    <ul class="srcs">
+      <li>Today: WMO, global temperature 2025 (1.44 °C above 1850–1900) and CO₂ 2024 (423.9 ppm, +53% since 1750). Temperature since 1850: HadCRUT5 (Met Office Hadley Centre / UEA), rebased to 1850–1900, with WMO values for 2023–2025.</li>
+      <li>Carbon release rates: Zeebe, Ridgwell &amp; Zachos (2016), <i>Nature Geoscience</i>, PETM ≤ 1.1 Pg C/yr over ≥ 4,000 years vs ~10 Pg C/yr today. Cui et al. (2021), <i>PNAS</i>, end-Permian peak ~4.5 Pg C/yr and ~13× CO₂.</li>
+      <li>End-Permian warming of 7 to more than 10 °C: Wu et al. (2023), <i>Science Advances</i>, and references there. End-Triassic: Capriolo et al. (2020), <i>Nature Communications</i>; Capriolo et al. (2022), <i>Global and Planetary Change</i>.</li>
+      <li>Last ice age: Tierney et al. (2020), <i>Nature</i> (about 6 °C colder than today); Shakun et al. (2012), <i>Nature</i>. Faster-than-ever CO₂ rise: Wendt et al. (2024), <i>PNAS</i>.</li>
+      <li>Long-term temperature and CO₂: Judd et al. (2024), <i>Science</i> (PhanDA). Species-loss figures for the Big Five are commonly cited textbook estimates and are uncertain.</li>
+      <li>Projections: roughly 2–3 °C of warming by 2100 depending on emissions, per IPCC AR6 scenarios and other analyses. The PETM and ice-age curves in the side-by-side chart are simplified shapes drawn from the numbers above, not measured series.</li>
+    </ul>
+  </footer>
+</main>
+<script src="assets/common.js"></script>
+<script src="data/thennow.js"></script>
+<script>
+{
+const S = STRATA, TN = window.THENNOW;
+S.header("compare");
+
+// ---- today tiles ----
+document.getElementById("nowTiles").innerHTML = [
+  ["1.44 °C", "Global warming in 2025, above 1850–1900", "WMO"],
+  ["423.9 ppm", "CO₂ in the air (2024), up 53% since 1750", "WMO"],
+  ["~10", "Billion tonnes of carbon released per year", "Zeebe et al. 2016"],
+  ["10×", "Faster than the PETM, the closest natural match in 66 million years", "Zeebe et al. 2016"]
+].map(([b, s, src]) => `<div class="card tile"><b>${b}</b><span>${s}</span><small>${src}</small></div>`).join("");
+
+// ---- speed bars (log scale) ----
+function bars(id, rows, min, max, unit){
+  const el = document.getElementById(id);
+  const pos = v => Math.max(4, (Math.log10(v) - Math.log10(min)) / (Math.log10(max) - Math.log10(min)) * 100);
+  el.innerHTML = rows.map(([name, key, v, label]) => `<div class="bar"><div class="nm"><b>${S.esc(name)}</b></div><div class="track2"><div class="fill ${key}" data-w="${pos(v)}" style="width:0%"></div><span class="val">${S.esc(label)}</span></div></div>`).join("");
+  requestAnimationFrame(() => setTimeout(() => el.querySelectorAll(".fill").forEach(f => f.style.width = f.dataset.w + "%"), 60));
+}
+bars("barsC", TN.rates.carbon, 0.01, 12);
+bars("barsW", TN.rates.warming, 0.03, 2.5);
+document.getElementById("xC").innerHTML = `<b>~10×</b> faster than the PETM, and about twice the Great Dying's peak rate`;
+document.getElementById("xW").innerHTML = `<b>~30×</b> faster than the end of the last ice age`;
+
+// ---- side-by-side chart ----
+let WIN = 200;
+const sig = (x, mid, w) => 1 / (1 + Math.exp(-(x - mid) / w));
+const deglac = y => 6 * (sig(y, 5000, 1400) - sig(0, 5000, 1400)) / (1 - sig(0, 5000, 1400));   // ~6 °C over ~10,000 yr
+const petm = y => y <= 4000 ? 5 * y / 4000 : (y < 60000 ? 5 : Math.max(0, 5 - (y - 60000) / 30000 * 2.5)); // 5 °C over ≥4,000 yr, slow recovery
+function race(){
+  const svg = document.getElementById("race"), W = svg.clientWidth || 800, H = svg.clientHeight || 340;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const L = 44, R = 18, T = 14, B = 34, iw = W - L - R, ih = H - T - B;
+  const yMax = WIN === 200 ? 3.5 : 7;
+  const X = y => L + y / WIN * iw, Y = v => T + ih - v / yMax * ih;
+  let s = "";
+  for (let v = 0; v <= Math.floor(yMax); v++) s += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#efe2c4" stroke-opacity="${v ? .07 : .25}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#9a8b74">${v ? "+" + v : 0}°C</text>`;
+  const ticks = WIN === 200 ? [0, 50, 100, 150, 200] : WIN === 10000 ? [0, 2000, 4000, 6000, 8000, 10000] : [0, 20000, 40000, 60000, 80000, 100000];
+  for (const t of ticks) s += `<text x="${X(t)}" y="${H - 12}" text-anchor="${t === 0 ? "start" : t === WIN ? "end" : "middle"}" font-size="11" fill="#9a8b74">${t === 0 ? "start" : t.toLocaleString() + " yrs"}</text>`;
+  const line = (f, col, w, dash) => { const N = 300; let d = ""; for (let i = 0; i <= N; i++){ const y = WIN * i / N; d += (i ? "L" : "M") + X(y).toFixed(1) + "," + Y(f(y)).toFixed(1); } return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>`; };
+  s += line(deglac, "#7fb8c8", 2.5);
+  s += line(petm, "#d9a441", 2.5);
+  // today: measured since 1850 (year 0 = 1850)
+  const had = TN.hadcrut.filter(([yr]) => yr - 1850 <= WIN);
+  s += `<path d="M${had.map(([yr, v]) => X(yr - 1850).toFixed(1) + "," + Y(Math.max(0, v)).toFixed(1)).join("L")}" fill="none" stroke="#ff5a36" stroke-width="2.6" stroke-linejoin="round"/>`;
+  const last = TN.hadcrut[TN.hadcrut.length - 1], y0 = last[0] - 1850;
+  if (2100 - 1850 <= WIN * 1.3){
+    for (const end of [2, 3]) s += `<path d="M${X(y0)},${Y(last[1])}L${X(Math.min(250, WIN))},${Y(last[1] + (end - last[1]) * Math.min(1, (Math.min(250, WIN) - y0) / (250 - y0)))}" stroke="#ff5a36" stroke-opacity=".5" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s += `<text x="${X(Math.min(250, WIN)) - 4}" y="${Y(3) - 8}" text-anchor="end" font-size="11.5" fill="#ff8a5c">2100: about +2 to +3°C</text>`;
+  }
+  // labels at the right edge
+  const lab = (txt, v, col) => `<text x="${W - R - 4}" y="${Y(v) - 6}" text-anchor="end" font-size="12" font-weight="600" fill="${col}">${txt}</text>`;
+  if (WIN === 200){
+    s += `<circle cx="${X(y0)}" cy="${Y(last[1])}" r="4.5" fill="#ff5a36"/><text x="${X(y0) - 8}" y="${Y(last[1]) - 10}" text-anchor="end" font-size="12.5" font-weight="700" fill="#ff8a5c">Today: +${last[1].toFixed(2)}°C in ${y0} years</text>`;
+    s += `<rect x="${L + 10}" y="${T + 8}" width="300" height="52" rx="8" fill="rgba(20,16,12,.75)" stroke="#4d4034"/><text x="${L + 22}" y="${T + 29}" font-size="12.5" fill="#d9a441">PETM after 200 years: about +${petm(200).toFixed(2)}°C</text><text x="${L + 22}" y="${T + 49}" font-size="12.5" fill="#7fb8c8">Ice-age thaw after 200 years: about +${deglac(200).toFixed(2)}°C</text>`;
+  } else {
+    s += lab("End of the last ice age", deglac(WIN), "#7fb8c8") + lab("PETM", petm(WIN), "#d9a441");
+    s += `<text x="${X(0) + 8}" y="${Y(1.6) - 10}" font-size="12.5" font-weight="700" fill="#ff8a5c">Today's ${y0} years squeeze into this sliver ↓</text><rect x="${X(0)}" y="${T}" width="${Math.max(2, X(y0) - X(0))}" height="${ih}" fill="#ff5a36" opacity=".18"/>`;
+  }
+  svg.innerHTML = s;
+}
+document.getElementById("win").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; WIN = +b.dataset.w; document.querySelectorAll("#win button").forEach(x => x.setAttribute("aria-pressed", x === b)); race(); });
+new ResizeObserver(race).observe(document.getElementById("race"));
+race();
+
+// ---- event cards ----
+document.getElementById("cards").innerHTML = TN.events.map(e => `<article class="card ev ${e.kind}">
+  <div><div class="when">${e.ma ? S.fmtMa(e.ma) : "Since about 1850"} · ${e.kind === "extinction" ? "Mass extinction" : e.kind === "warming" ? "Great warming" : "Happening now"}</div><h3 style="margin-top:3px">${S.esc(e.name)}</h3></div>
+  ${e.lost != null && e.lost > 0 && !e.lostLabel ? `<div class="lost"><span>Species lost</span><div class="meter"><i style="width:${e.lost}%"></i></div><b>~${e.lost}%</b></div>` : e.lostLabel ? `<div class="lost"><span>${S.esc(e.lostLabel)}</span></div>` : ""}
+  <dl><dt>Cause</dt><dd>${S.esc(e.cause)}</dd><dt>Climate</dt><dd>${S.esc(e.climate)}</dd><dt>How fast</dt><dd>${S.esc(e.speed)}</dd><dt>Life</dt><dd>${S.esc(e.life)}</dd></dl>
+  <div class="cmp">${S.esc(e.today)}</div>
+  ${e.kind !== "today" ? `<a class="btn" href="index.html#${e.ma}">See it on Deep Time →</a>` : `<a class="btn" href="index.html#0.0001">See today on Deep Time →</a>`}
+</article>`).join("");
+}
+</script>
+</body>
+</html>

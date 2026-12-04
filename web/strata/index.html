@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strata: Deep Time, scrub through 560 million years of life</title>
+<meta name="description" content="Scrub through 560 million years: watch the continents drift into Pangaea and apart, and see the real fossils of each age.">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:18px;margin-top:20px}
+@media (max-width:1000px){.hero{grid-template-columns:1fr}}
+.mapcard{padding:0;align-self:start}
+.map-head{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:16px 18px 6px;flex-wrap:wrap}
+.map-head .when{font-family:var(--display);font-size:clamp(26px,3vw,38px);line-height:1.05}
+.map-head .when small{display:block;font-family:var(--sans);font-size:13px;color:var(--bone-2);margin-top:6px;letter-spacing:.02em}
+.map-ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#map{display:block;width:100%;height:auto;aspect-ratio:1.9/1;cursor:grab;touch-action:none}
+#map.globe{aspect-ratio:1.4/1}
+.map-foot{display:flex;justify-content:space-between;gap:10px;padding:4px 18px 14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.oldnote{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);background:rgba(20,16,12,.86);border:1px solid var(--line-2);padding:12px 16px;border-radius:12px;max-width:340px;text-align:center;font-size:13px;color:var(--bone-2)}
+.side{display:grid;gap:18px;align-content:start}
+.xban{position:absolute;left:12px;right:12px;top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(150,40,28,.92),rgba(110,30,22,.88));border:1px solid #e0472b;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.xban b{font-family:var(--display);font-size:18px;font-weight:600}
+.xban .tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:#fff;color:#8a2418;padding:3px 7px;border-radius:5px}
+.xban span{font-size:13px;opacity:.92}
+.xban i{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.xban:hover i{background:rgba(0,0,0,.4)}
+.icepick{appearance:none;-webkit-appearance:none;padding-right:28px;background:var(--slate-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23cdbd9c'/%3E%3C/svg%3E") no-repeat right 11px center;border-color:#5e8c99;color:#cfe9f0;max-width:100%}
+.leftcol{display:grid;gap:18px;align-content:start;min-width:0}
+.climate{padding:16px 18px 14px}
+.clim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.clim-grid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;margin-top:10px;align-items:start}
+@media (max-width:560px){.clim-grid{grid-template-columns:110px minmax(0,1fr)}}
+.thermo{margin:0}
+.thermo svg{width:100%;height:auto;display:block}
+.clim-charts{display:grid;gap:8px;min-width:0}
+.cc-h{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;align-items:baseline}
+.cc-h b{font-weight:600;color:var(--bone-2)}
+.cc-h span{font-variant-numeric:tabular-nums;color:var(--bone);font-weight:600;white-space:nowrap}
+.ch{display:block;width:100%;height:74px;margin-top:2px}
+.clim-note{margin:10px 0 0;font-size:13.5px;color:var(--bone-2);min-height:1.5em}
+.clim-note b{color:#bfe3ec}
+.clim-src{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
+.pill.ice{border-color:#5e8c99;color:#bfe3ec}.pill.hot{border-color:#8a3a26;color:#ff9a70}.pill.warm{border-color:#8a5a26;color:#f2b36b}.pill.mid{border-color:var(--line-2);color:var(--bone-2)}
+.anc{padding:16px 18px;border-left:4px solid var(--moss)}
+.anc p{margin:.4em 0 0;color:var(--bone-2);font-size:14px}
+.anc .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.anc .links a{font-size:12.5px;text-decoration:none;padding:5px 11px}
+.steps{display:flex;gap:3px;margin-top:12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.done{background:var(--moss-d)}.steps i.now{background:var(--moss)}
+.period{padding:18px}
+.period .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-1px;margin-right:8px}
+.period h2{margin:6px 0 4px}
+.period p{margin:.4em 0 0;color:var(--bone-2);font-size:14px}
+.event{padding:16px 18px;border-left:4px solid var(--moss)}
+.event.extinction{border-left-color:var(--clay)}
+.event.earth{border-left-color:var(--ochre)}
+.event p{margin:.35em 0 0;color:var(--bone-2);font-size:14px}
+.life{padding:16px 18px}
+.life-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.lf{border:1px solid var(--line);border-radius:12px;background:#120e0a;padding:0;text-align:left;overflow:hidden;color:inherit;transition:transform .15s,border-color .15s}
+.lf:hover{transform:translateY(-2px);border-color:var(--moss-d)}
+.lf .th{aspect-ratio:4/3;background:#0d0a07 center/cover no-repeat}
+.lf b{display:block;font-size:13px;padding:7px 9px 0;line-height:1.25}
+.lf span{display:block;font-size:11.5px;color:var(--muted);padding:2px 9px 9px}
+.lf.new{animation:pop .5s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty{color:var(--muted);font-size:13.5px;margin-top:10px}
+.sec{margin-top:30px}
+.ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:14px}
+.ms button{text-align:left;border:1px solid var(--line);background:var(--slate);border-radius:12px;padding:12px 14px;color:inherit;display:grid;gap:3px;border-left:4px solid var(--moss)}
+.ms button.extinction{border-left-color:var(--clay)}.ms button.earth{border-left-color:var(--ochre)}
+.ms button:hover{border-color:var(--moss-d)}
+.ms button small{color:var(--muted);font-size:12px}
+.ms button.on{background:var(--slate-2);outline:1px solid var(--line-2)}
+dialog{border:1px solid var(--line-2);background:var(--soil-2);color:var(--bone);border-radius:18px;padding:0;max-width:560px;width:calc(100% - 30px)}
+dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.x{border:1px solid var(--line-2);background:transparent;border-radius:50%;width:34px;height:34px;color:var(--bone);font-size:18px;flex:none}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div class="leftcol">
+    <div class="card mapcard">
+      <div class="map-head">
+        <div class="when" id="when">Today<small id="whenSub"></small></div>
+        <div class="map-ctrl">
+          <div class="seg" id="projSeg"><button data-p="flat" aria-pressed="true">Map</button><button data-p="globe" aria-pressed="false">Globe</button></div>
+          <button class="btn" id="colorBtn" aria-pressed="false">Color continents</button>
+          <select class="btn icepick" id="icePick" aria-label="Jump to an ice age"><option value="">❄ Jump to an ice age…</option></select>
+        </div>
+      </div>
+      <div style="position:relative"><canvas id="map" aria-label="Map of Earth's continents at the selected time"></canvas><div class="oldnote" id="oldNote" hidden></div><a class="xban" id="xBan" hidden href="compare.html"></a></div>
+      <div class="map-foot">
+        <div class="legend"><span><i style="background:#9c7a52"></i>Land</span><span><i style="background:#3d6b70"></i>Shallow seas over continents</span><span><i style="background:#1d3a42"></i>Deep ocean</span><span><i style="background:#eef6f8"></i>Ice sheets</span><span><i style="background:#d9a441;border-radius:50%"></i>Fossil find site</span></div>
+        <span>Continents: Müller et al. 2019 plate model</span>
+      </div>
+    </div>
+    <div class="card climate">
+      <div class="clim-head"><div><div class="eyebrow">Climate at this time</div><h3 id="climTitle" style="margin-top:4px"></h3></div><span class="pill" id="climState"></span></div>
+      <div class="clim-grid">
+        <figure class="thermo"><svg id="thermo" viewBox="0 0 150 300" role="img" aria-label="Thermometer showing global average temperature"></svg></figure>
+        <div class="clim-charts">
+          <div class="cc"><div class="cc-h"><b>Global average temperature</b><span id="vT"></span></div><svg id="chT" class="ch"></svg></div>
+          <div class="cc"><div class="cc-h"><b>CO₂ in the air</b><span id="vC"></span></div><svg id="chC" class="ch"></svg></div>
+          <div class="cc"><div class="cc-h"><b>Sea level vs. today</b><span id="vS"></span></div><svg id="chS" class="ch"></svg></div>
+        </div>
+      </div>
+      <p class="clim-note" id="climNote"></p>
+      <p class="clim-src">Temperature and CO₂: PhanDA reconstruction, Judd et al. 2024 (<i>Science</i>), shaded band = likely range. Sea level: approximate long-term curve after Haq and Miller et al. Ice sheets on the map are simplified.</p>
+    </div>
+    </div>
+    <div class="side">
+      <div class="card period" id="periodCard"></div>
+      <div class="card event" id="eventCard"></div>
+      <div class="card anc" id="ancCard"></div>
+      <div class="card life"><div class="eyebrow">Life at this time</div><div class="life-grid" id="lifeGrid"></div><div class="empty" id="lifeEmpty" hidden></div></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="eyebrow">Milestones</div>
+    <h2 style="margin-top:4px">Jump to a moment</h2>
+    <div class="ms" id="milestones"></div>
+  </section>
+
+  <footer class="foot">
+    <p><b>About Strata.</b> An educational app about the history of life. Continent positions come from the Müller et al. (2019) plate motion model, with the 410 to 250 million year extension by Young et al. (2019), from the EarthByte Group via the GPlately project. The model reaches back 410 million years, so earlier times show a note instead of a map. Geologic period colors follow the International Commission on Stratigraphy chart. Photos are from Wikimedia Commons, each shown with its photographer and license (public domain, CC0, or Creative Commons with credit). Dates are rounded textbook values.</p>
+  </footer>
+</main>
+
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="assets/common.js"></script>
+<script src="data/photos.js"></script>
+<script src="data/gallery.js"></script>
+<script src="data/events.js"></script>
+<script src="data/life.js"></script>
+<script src="data/plates.js"></script>
+<script src="data/climate.js"></script>
+<script src="data/quaternary.js"></script>
+<script src="data/ancestors.js"></script>
+<script>
+const S = STRATA;
+S.header("time");
+const MORPH_OF = { sahel:"skulls", ardi:"skulls", lucy:"skulls", africanus:"skulls", habilis:"skulls", erectus:"skulls", heidel:"skulls", neand:"skulls", sapiens:"skulls",
+  compy:"birds", microraptor:"birds", archaeo:"birds", confucius:"birds", ichthyornis:"birds", eusthen:"tetrapods", tiktaalik:"tetrapods", acanth:"tetrapods", ichthyo:"tetrapods",
+  pakicetus:"whales", ambulo:"whales", rodho:"whales", dorudon:"whales", eohippus:"horses", mesohippus:"horses", merychippus:"horses" };
+const PERIOD_TEXT = {
+  Cryogenian: "The \"cryo\" means icy: twice, ice spread from the poles almost to the equator, turning Earth into a giant snowball for millions of years. Life clung on as microbes, algae and the very first animals.",
+  Ediacaran: "The first large, soft-bodied animals drift and lie on the seafloor. No shells, no eyes, no predators yet. Land is bare rock.",
+  Cambrian: "Life explodes in the seas: trilobites, the first animals with eyes and armor, and the first chordates, our distant relatives. Land is still bare.",
+  Ordovician: "Seas teem with shellfish, coral reefs and early jawless fish. The first tiny plants creep onto land. It ends with an ice age.",
+  Silurian: "Reefs recover, fish with jaws appear, and the first plants with veins, and small arthropods, colonize the land.",
+  Devonian: "The Age of Fishes. Forests spread across the continents, and lobe-finned fish give rise to the first four-legged animals.",
+  Carboniferous: "Hot, wet swamp forests with giant insects. Their buried trees become coal. Reptiles' ancestors lay the first shelled eggs.",
+  Permian: "The continents fuse into Pangaea. Dry interiors favor reptiles and mammal ancestors. It ends with the worst extinction in Earth's history.",
+  Triassic: "Life rebuilds on Pangaea. The first dinosaurs, mammals, turtles, crocodile relatives and pterosaurs appear.",
+  Jurassic: "Pangaea splits and the Atlantic begins to open. Giant sauropods, stegosaurs and the first birds. Seas are full of ichthyosaurs and plesiosaurs.",
+  Cretaceous: "Flowers appear and spread. T. rex, Triceratops and mosasaurs. Shallow seas flood the continents. It ends with the asteroid.",
+  Paleogene: "With the dinosaurs gone, mammals take over: the first horses, whales, primates and bats. India races toward Asia.",
+  Neogene: "Grasslands spread, horses become runners, apes diversify, and the human branch appears in Africa. India pushes up the Himalayas.",
+  Quaternary: "The Ice Ages: mammoths, saber-toothed cats and the rise of our species, which spreads around the whole planet."
+};
+
+/* ---------------- the plate model ---------------- */
+const PL = window.PLATES, STEP = PL.step, MAXT = PL.max;
+const ROT = {}; for (const k in PL.rot) ROT[k] = Float32Array.from(PL.rot[k]);
+function quatAt(pid, t){
+  const q = ROT[pid]; if (!q) return null;
+  const n = q.length / 4 - 1;
+  const u = Math.min(n, Math.max(0, t / STEP)), i = Math.min(n - 1, Math.floor(u)), f = u - i;
+  const a = i * 4, b = (i + 1) * 4;
+  // normalized linear blend: smooth enough between 5 Myr keyframes, and fast
+  let w = q[a] + (q[b] - q[a]) * f, x = q[a+1] + (q[b+1] - q[a+1]) * f, y = q[a+2] + (q[b+2] - q[a+2]) * f, z = q[a+3] + (q[b+3] - q[a+3]) * f;
+  const l = Math.hypot(w, x, y, z) || 1; return [w / l, x / l, y / l, z / l];
+}
+const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+function toXYZ(lon, lat){ const la = lat * D2R, lo = lon * D2R; return [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]; }
+function prep(list){
+  return list.map(o => {
+    const n = o.c.length / 2; let ring = [];
+    for (let i = 0; i < n; i++) ring.push([o.c[i * 2], o.c[i * 2 + 1]]);
+    ring.push(ring[0]);
+    if (d3.geoArea({ type: "Polygon", coordinates: [ring] }) > 2 * Math.PI) ring.reverse();
+    const xyz = new Float32Array(ring.length * 3);
+    ring.forEach((p, i) => { const v = toXYZ(p[0], p[1]); xyz[i*3] = v[0]; xyz[i*3+1] = v[1]; xyz[i*3+2] = v[2]; });
+    return { p: o.p, b: o.b, e: o.e, xyz, n: ring.length, cont: Math.floor(o.p / 100) };
+  });
+}
+const LAND = prep(PL.land), CRUST = prep(PL.crust);
+function rotRing(poly, q){
+  const [w, x, y, z] = q, out = new Array(poly.n), v = poly.xyz;
+  for (let i = 0; i < poly.n; i++){
+    const px = v[i*3], py = v[i*3+1], pz = v[i*3+2];
+    // v' = v + 2w(u×v) + 2u×(u×v)
+    const cx = y * pz - z * py, cy = z * px - x * pz, cz = x * py - y * px;
+    const ccx = y * cz - z * cy, ccy = z * cx - x * cz, ccz = x * cy - y * cx;
+    const rx = px + 2 * (w * cx + ccx), ry = py + 2 * (w * cy + ccy), rz = pz + 2 * (w * cz + ccz);
+    out[i] = [Math.atan2(ry, rx) * R2D, Math.asin(Math.max(-1, Math.min(1, rz))) * R2D];
+  }
+  return out;
+}
+function rotPoint(lon, lat, q){ return rotRing({ n: 1, xyz: Float32Array.from(toXYZ(lon, lat)) }, q)[0]; }
+
+/* ---------------- drawing ---------------- */
+const canvas = document.getElementById("map"), ctx = canvas.getContext("2d");
+let proj = "flat", colorCont = false, globeRot = [-20, -10], T = 0, cacheKey = "";
+const CONT_COLORS = { 1: "#c9955b", 2: "#9fb36a", 3: "#b9845f", 4: "#a98d6a", 5: "#d1a457", 6: "#b4795a", 7: "#c7a06a", 8: "#8fa98a", 9: "#8b8b70" };
+const CONT_NAMES = [[101, "North America"], [201, "South America"], [701, "Africa"], [301, "Europe"], [501, "India"], [801, "Australia"], [802, "Antarctica"], [401, "Siberia"]];
+let noise = null;
+function makeNoise(){
+  const c = document.createElement("canvas"); c.width = c.height = 160; const g = c.getContext("2d"); const id = g.createImageData(160, 160);
+  for (let i = 0; i < id.data.length; i += 4){ const v = 128 + (Math.random() - .5) * 90; id.data[i] = id.data[i+1] = id.data[i+2] = v; id.data[i+3] = 38; }
+  g.putImageData(id, 0, 0); return ctx.createPattern(c, "repeat");
+}
+function landColor(t){
+  // barren rock before plants, greening through the Silurian and Devonian
+  const g = Math.max(0, Math.min(1, (440 - t) / 70));
+  return d3.interpolateRgb("#a46e4a", "#8c8656")(g);
+}
+function size(){
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); noise = makeNoise(); cacheKey = ""; draw();
+}
+function projection(){
+  const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+  if (proj === "globe") return d3.geoOrthographic().rotate(globeRot).fitExtent([[12, 12], [W - 12, H - 12]], { type: "Sphere" }).precision(.4);
+  return d3.geoEqualEarth().fitExtent([[10, 6], [W - 10, H - 6]], { type: "Sphere" }).precision(.4);
+}
+function visibleLife(t){
+  return LIFE.filter(l => { const pad = Math.max(1.2, t * .035); return t <= l.from + pad && t >= l.to - pad; });
+}
+/* ---------------- climate ---------------- */
+const CL = window.CLIMATE;
+function interp(arr, t, col){
+  if (t <= arr[0][0]) return arr[0][col];
+  for (let i = 1; i < arr.length; i++) if (t <= arr[i][0]){ const a = arr[i - 1], b = arr[i], f = (t - a[0]) / (b[0] - a[0]); return a[col] + (b[col] - a[col]) * f; }
+  return arr[arr.length - 1][col];
+}
+const PHAN_MAX = CL.temp[CL.temp.length - 1][0];
+const Q = window.QUAT, LR_MAX = Q.lr04[Q.lr04.length - 1][0], EDC_MAX = Q.edcT[Q.edcT.length - 1][0], CO2_MAX = Q.edcCO2[Q.edcCO2.length - 1][0];
+const PH_CO2_LOG = CL.temp.map(r => [r[0], Math.log(r[5])]);
+const phTemp = t => interp(CL.temp, t, 2), phCO2 = t => Math.exp(interp(PH_CO2_LOG, t, 1));
+const lrAt = t => interp(Q.lr04, t, 1);
+const mix = (a, b, w) => a + (b - a) * Math.max(0, Math.min(1, w));
+// ice-age detail: LR04 (ice volume) and the EPICA Dome C ice core, blended into the long-term PhanDA curve before ~3 Ma
+function tempAt(t){
+  if (t > PHAN_MAX + 4) return null;
+  if (t > LR_MAX) return phTemp(t);
+  const lrT = 14 - (lrAt(t) - 3.23) * 3.3;                       // scaled from the LR04 stack
+  const qT = t <= EDC_MAX ? mix(14 + interp(Q.edcT, t, 1) / 1.6, lrT, (t - EDC_MAX + .05) / .05) : lrT; // ice-core Antarctic anomaly / 1.6 ≈ global
+  return mix(qT, phTemp(t), (t - 3) / (LR_MAX - 3));
+}
+function co2At(t){
+  if (t > PHAN_MAX + 4) return null;
+  if (t <= CO2_MAX) return mix(interp(Q.edcCO2, t, 1), phCO2(t), (t - CO2_MAX + .03) / .03);
+  return phCO2(t);
+}
+function seaAt(t){
+  if (t > LR_MAX) return interp(CL.sea, t, 1);
+  const q = -(lrAt(t) - 3.23) / 1.77 * 120;                      // ~120 m lower at the last glacial maximum
+  return mix(q, interp(CL.sea, t, 1), (t - 3) / (LR_MAX - 3));
+}
+// how big the northern ice sheets are, 0..1, from the LR04 stack
+const iceN = t => t > 3.3 ? 0 : Math.max(0, Math.min(1, (lrAt(t) - 3.6) / (4.95 - 3.6)));
+const snowball = t => CL.ice.find(g => g.snowball && t <= g.a && t >= g.b);
+// glacial periods (when northern ice was big) for the timeline
+const GLACIALS = (() => { const out = []; let open = null;
+  for (const [t, d] of Q.lr04){ if (t > 2.7) break; const on = iceN(t) > .55; if (on && open == null) open = t; if (!on && open != null){ out.push([t, open]); open = null; } }
+  return out.filter(g => g[0] - g[1] > .003); })();
+// southern ice cap (degrees from the pole) and northern ice sheets (0..1)
+function southIce(t){
+  const ramp = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+  if (t <= 34) return t > 33 ? 20 * ramp(34 - t, 0, 1) : (t > 14 ? 20 : 24);
+  if (t >= 260 && t <= 340) return t > 320 ? 30 * ramp(340 - t, 0, 20) : t > 290 ? 34 : 34 * ramp(t - 260, 0, 30);
+  if (t >= 358.9 && t <= 362) return 26;
+  return 0;
+}
+function northIce(t){ return iceN(t); }
+// sea ice: how far it reaches from each pole (degrees), growing in glacial periods
+function seaIce(t){
+  const n = t <= 3.3 ? 17 + 16 * iceN(t) : (t <= 14 ? 10 : 0);     // today's Arctic pack ice ≈ 17°; glacial maximum reaches ~57°N in the Atlantic
+  let s = 0;
+  if (t <= 34) s = 27 + 7 * iceN(t);                                 // around Antarctica
+  const si = southIce(t); if (t > 34 && si > 0) s = si + 8;          // older ice ages
+  return { n, s };
+}
+const greenlandOn = t => t <= 2.7;
+// simplified outlines of the big ice-age ice sheets at their largest (about 20,000 years ago)
+const ICE_NA = [[-152,60],[-140,59],[-131,54],[-126,49],[-122,47],[-114,48],[-104,48.5],[-97,44],[-91,41],[-86,39],[-81,40.5],[-75,40.6],[-70,41.5],[-65,43.5],[-59,46],[-52,47],[-55,52],[-61,57],[-64,61],[-62,66],[-68,70],[-75,74],[-70,78],[-62,82],[-85,83],[-100,80],[-118,77],[-125,72],[-135,69],[-141,66],[-150,64]];
+const ICE_EU = [[-10.5,52],[-6,50.5],[1.5,52.2],[8,53],[14,52.4],[22,52],[30,53.5],[37,56],[44,61],[52,63],[60,66],[68,69],[78,72],[92,76],[100,79],[80,81],[55,81],[30,81],[15,79],[18,72],[8,64],[2,61],[-7,60],[-13,57]];
+// older, bigger glaciations (e.g. the Saalian, about 140,000 years ago) reached far across northern Russia and into West Siberia
+const ICE_EU_BIG = [[-10.5,52],[-5,50.3],[2,51.3],[6.5,51.2],[11,50.8],[17,50.4],[24,50.6],[29,49.8],[32,48.6],[34.5,49.8],[37,53.5],[40,55.3],[45,57],[52,58.8],[58,60],[64,60.8],[72,61.5],[82,62.5],[90,65],[98,69],[106,74],[104,77.5],[95,80.5],[70,81.5],[50,81.5],[30,81],[15,79.5],[5,72],[-3,64],[-8,60],[-13,57]];
+// mountain ice caps during glacial periods
+const ICE_MTN = [
+  [[-162,58.6],[-156,57.2],[-152,58.8],[-148,60],[-142,59.8],[-137,58.6],[-132,55.6],[-130,56.8],[-133,59.6],[-139,61.2],[-145,62.4],[-150,63.4],[-155,62.6],[-158,61],[-161,60]], // southern Alaska: coast ranges, Chugach and the Alaska Range
+  [[-162,68.2],[-156,67.6],[-148,67.8],[-141,68.4],[-142,69.2],[-150,69],[-158,68.9]],   // Brooks Range glaciers
+  [[132,62],[138,60.5],[146,61],[154,63],[158,66],[152,68.5],[142,68],[134,66.5]],      // NE Siberia (Verkhoyansk and Chersky ranges)
+  [[5.5,45],[8,44.3],[12,45.6],[16,46.2],[15.5,47.6],[10.5,47.9],[6.5,47.2]],             // the Alps
+  [[-73.5,-38],[-71,-38.5],[-70.8,-43],[-70.5,-48],[-69,-52],[-68.5,-55],[-71.5,-55.8],[-75.5,-53],[-75.8,-47],[-74.5,-42]], // Patagonia
+  [[84,34],[92,32],[100,33],[98,36],[88,36.5],[80,36]]                                     // high Tibetan and Himalayan icefields
+];
+const ICE_GL = [[-54,61],[-44,59.8],[-37,65],[-22,70],[-18,77],[-20,81],[-32,83.4],[-48,82.6],[-62,81.6],[-72,78],[-66,76],[-58,75],[-55,70],[-52,66]];
+let iceNoise = null;
+function makeIceNoise(){ const c = document.createElement("canvas"); c.width = c.height = 120; const g = c.getContext("2d"), id = g.createImageData(120, 120);
+  for (let i = 0; i < id.data.length; i += 4){ const v = 200 + Math.random() * 55; id.data[i] = v - 12; id.data[i+1] = v; id.data[i+2] = 255; id.data[i+3] = 60; } g.putImageData(id, 0, 0); return ctx.createPattern(c, "repeat"); }
+function drawIce(T, pr, path, land){
+  const s = southIce(T), n = northIce(T);
+  if (!s && n <= .06 && !greenlandOn(T)) return;
+  if (!iceNoise) iceNoise = makeIceNoise();
+  const fillIce = () => { ctx.fillStyle = "rgba(238,246,248,.93)"; ctx.fill(); ctx.fillStyle = iceNoise; ctx.fill(); ctx.strokeStyle = "rgba(160,205,218,.9)"; ctx.lineWidth = 1; ctx.stroke(); };
+  if (s){ // ice cap around the South Pole, only on land
+    ctx.save(); ctx.beginPath(); path(land); ctx.clip();
+    ctx.beginPath(); path(d3.geoCircle().center([0, -90]).radius(s)()); fillIce(); ctx.restore();
+  }
+  const ring = r => { const c = r.slice(); c.push(c[0]); return d3.geoArea({ type: "Polygon", coordinates: [c] }) > 2 * Math.PI ? c.reverse() : c; };
+  if (n > .06){ // shrink the ice-age outlines toward their centres as the ice melts back
+    const eu = T > .06 ? ICE_EU_BIG : ICE_EU, eC = T > .06 ? [50, 72] : [22, 70];
+    const sheets = [[ICE_NA, [-78, 70]], [eu, eC]];
+    if (n > .45) for (const m of ICE_MTN){ const c = [d3.mean(m, p => p[0]), d3.mean(m, p => p[1])]; sheets.push([m, c]); }
+    for (const [r, c] of sheets){
+      const k = .18 + .82 * n, sc = r.map(([lo, la]) => [c[0] + (lo - c[0]) * k, c[1] + (la - c[1]) * k]);
+      ctx.beginPath(); path({ type: "Polygon", coordinates: [ring(sc)] }); fillIce(); }
+  }
+  if (greenlandOn(T)){ ctx.beginPath(); path({ type: "Polygon", coordinates: [ring(ICE_GL)] }); fillIce(); }
+}
+
+function draw(){
+  const key = T.toFixed(3) + proj + colorCont + globeRot.join() + canvas.width;
+  if (key === cacheKey) return; cacheKey = key;
+  const r = canvas.getBoundingClientRect(), W = r.width, H = r.height;
+  const t = Math.min(T, MAXT), tooOld = T > MAXT + .01;
+  const pr = projection(), path = d3.geoPath(pr, ctx);
+  ctx.clearRect(0, 0, W, H);
+  // ocean
+  const oc = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, Math.max(W, H) * .6);
+  oc.addColorStop(0, "#24495a"); oc.addColorStop(1, "#16303a");
+  ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = oc; ctx.fill();
+  ctx.beginPath(); path(d3.geoGraticule10()); ctx.strokeStyle = "rgba(239,226,196,.07)"; ctx.lineWidth = 1; ctx.stroke();
+  const qc = {};
+  const q = pid => (pid in qc) ? qc[pid] : (qc[pid] = quatAt(pid, t));
+  ctx.globalAlpha = tooOld ? .25 : 1;
+  // shallow seas over continental crust
+  const shelf = { type: "MultiPolygon", coordinates: [] };
+  for (const p of CRUST){ if (!(t <= p.b && t >= p.e)) continue; const qq = q(p.p); if (!qq) continue; shelf.coordinates.push([rotRing(p, qq)]); }
+  // continental shelves: flooded (teal) at today's sea level and above, dry land when the sea drops (ice ages)
+  const sea = seaAt(T), flood = Math.max(0, Math.min(1, (sea + 125) / 125));
+  ctx.beginPath(); path(shelf); ctx.fillStyle = d3.interpolateRgb("rgba(150,128,84,.85)", "rgba(76,128,128,.55)")(flood); ctx.fill();
+  // sea ice around the poles in cold times (the land and ice sheets are drawn over it)
+  if (!tooOld){ const si = seaIce(T);
+    for (const [lat, r] of [[90, si.n], [-90, si.s]]) if (r > 0){
+      ctx.beginPath(); path(d3.geoCircle().center([0, lat]).radius(r)());
+      ctx.fillStyle = "rgba(214,234,242,.55)"; ctx.fill(); if (!iceNoise) iceNoise = makeIceNoise(); ctx.fillStyle = iceNoise; ctx.fill();
+      ctx.strokeStyle = "rgba(214,234,242,.6)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
+    } }
+  // land
+  const base = landColor(t);
+  const land = { type: "MultiPolygon", coordinates: [] }, by = {};
+  for (const p of LAND){ if (!(t <= p.b && t >= p.e)) continue; const qq = q(p.p); if (!qq) continue; const ring = rotRing(p, qq); land.coordinates.push([ring]); (by[p.cont] = by[p.cont] || []).push([ring]); }
+  if (colorCont){ for (const k in by){ ctx.beginPath(); path({ type: "MultiPolygon", coordinates: by[k] }); ctx.fillStyle = CONT_COLORS[k] || base; ctx.fill(); } }
+  else { ctx.beginPath(); path(land); ctx.fillStyle = base; ctx.fill(); }
+  // rock grain over the land
+  ctx.beginPath(); path(land);
+  ctx.save(); ctx.globalCompositeOperation = "overlay"; ctx.fillStyle = noise; ctx.fill(); ctx.restore();
+  // high seas: shallow water creeps in over the low edges of the land
+  if (sea > 20){ ctx.save(); ctx.clip(); ctx.strokeStyle = `rgba(76,140,140,${Math.min(.38, sea / 600)})`; ctx.lineWidth = Math.min(6, sea / 40); ctx.stroke(); ctx.restore(); ctx.beginPath(); path(land); }
+  ctx.strokeStyle = "rgba(30,20,12,.22)"; ctx.lineWidth = .5; ctx.stroke();
+  // ice sheets
+  if (!tooOld) drawIce(T, pr, path, land);
+  ctx.globalAlpha = 1;
+  // continent labels
+  if (!tooOld){
+    ctx.font = "600 11px Inter, sans-serif"; ctx.textAlign = "center";
+    for (const [pid, name] of CONT_NAMES){
+      const anchor = { 101: [-100, 45], 201: [-60, -12], 701: [20, 5], 301: [15, 52], 501: [78, 20], 801: [134, -25], 802: [0, -82], 401: [100, 62] }[pid];
+      const qq = q(pid); if (!qq) continue; if (pid === 501 && t > 120) continue; if (pid === 401 && t < 250) continue;
+      const ll = rotPoint(anchor[0], anchor[1], qq);
+      const xy = pr(ll); if (!xy) continue;
+      if (proj === "globe" && d3.geoDistance(ll, [-globeRot[0], -globeRot[1]]) > Math.PI / 2) continue;
+      ctx.fillStyle = "rgba(20,16,12,.55)"; ctx.fillText(name.toUpperCase(), xy[0] + 1, xy[1] + 1);
+      ctx.fillStyle = "rgba(255,245,225,.82)"; ctx.fillText(name.toUpperCase(), xy[0], xy[1]);
+    }
+  }
+  // Beringia: the dry, ice-free refuge between Siberia and Alaska during glacial periods
+  if (!tooOld && T <= 2.6 && iceN(T) > .4){
+    const ll = [-160, 66], xy = pr(ll);
+    if (xy && !(proj === "globe" && d3.geoDistance(ll, [-globeRot[0], -globeRot[1]]) > Math.PI / 2)){
+      ctx.font = "italic 600 11.5px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(20,16,12,.75)"; ctx.fillText("Beringia: ice-free", xy[0] + 1, xy[1] + 1); ctx.fillText("(too dry for ice sheets)", xy[0] + 1, xy[1] + 14);
+      ctx.fillStyle = "#fff3d6"; ctx.fillText("Beringia: ice-free", xy[0], xy[1]); ctx.font = "italic 500 10.5px Inter, sans-serif"; ctx.fillText("(too dry for ice sheets)", xy[0], xy[1] + 13);
+    }
+  }
+  // fossil sites (labels stack when several fossils come from the same place)
+  if (!tooOld){
+    const placed = [];
+    for (const l of visibleLife(T)){
+      if (l.pid == null) continue; const qq = q(l.pid); if (!qq) continue;
+      const ll = rotPoint(l.lon, l.lat, qq);
+      if (proj === "globe" && d3.geoDistance(ll, [-globeRot[0], -globeRot[1]]) > Math.PI / 2) continue;
+      const xy = pr(ll); if (!xy) continue;
+      const near = placed.find(p => Math.hypot(p.x - xy[0], p.y - xy[1]) < 26);
+      let lx = xy[0] + 9, ly = xy[1] + 4;
+      if (near){ near.n++; lx = near.x + 9; ly = near.y + 4 + near.n * 13; }
+      else {
+        placed.push({ x: xy[0], y: xy[1], n: 0 });
+        ctx.beginPath(); ctx.arc(xy[0], xy[1], 9, 0, 7); ctx.fillStyle = "rgba(217,164,65,.22)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(xy[0], xy[1], 4.5, 0, 7); ctx.fillStyle = "#d9a441"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#14100c"; ctx.stroke();
+      }
+      ctx.font = "600 11.5px Inter, sans-serif"; ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(20,16,12,.8)"; ctx.fillText(l.name, lx + 1, ly + 1);
+      ctx.fillStyle = "#f5e6c4"; ctx.fillText(l.name, lx, ly);
+    }
+  }
+  ctx.beginPath(); path({ type: "Sphere" }); ctx.strokeStyle = "rgba(239,226,196,.25)"; ctx.lineWidth = 1.2; ctx.stroke();
+  const note = document.getElementById("oldNote");
+  note.hidden = !tooOld;
+  const sb = snowball(T); if (sb && !iceNoise) iceNoise = makeIceNoise();
+  if (sb){ ctx.beginPath(); path({ type: "Sphere" }); ctx.fillStyle = "rgba(232,243,247,.82)"; ctx.fill(); ctx.fillStyle = iceNoise || "rgba(0,0,0,0)"; ctx.fill(); }
+  if (sb) note.innerHTML = `<b style="color:#14100c">${S.esc(sb.name)}</b><br><span style="color:#2b241c">Ice spread from both poles almost to the equator, maybe for millions of years. (The continents are too old for this map's plate model, so the globe is shown as a snowball.)</span>`;
+  else if (tooOld) note.innerHTML = `<b style="color:var(--bone)">Before 410 million years ago</b><br>The plate model used here only reaches back 410 million years, so the continents are shown faded at that point. Life in the seas is still listed on the right.`;
+  note.style.background = sb ? "rgba(239,246,248,.92)" : "";
+}
+
+/* ---------------- side panels ---------------- */
+let lastPeriod = null, lastEvent = null, lastLife = "";
+function nearestEvent(t){
+  // the latest milestone at or before this time (in the past direction), within its era
+  let best = null; for (const e of EVENTS) if (e.ma >= t - 1e-6 && (!best || e.ma < best.ma)) best = e;
+  return best || EVENTS[0];
+}
+function update(){
+  const t = T, per = S.periodAt(t);
+  document.getElementById("when").firstChild.nodeValue = S.fmtMa(t);
+  document.getElementById("whenSub").textContent = `${per.name} period · ${per.era} era`;
+  if (per !== lastPeriod){
+    lastPeriod = per;
+    document.getElementById("periodCard").innerHTML = `<div class="eyebrow">${per.era} era</div><h2><span class="sw" style="background:${per.c}"></span>${per.name}</h2>
+      <div class="small muted tnum">${Math.round(per.a * 10) / 10} to ${per.b ? Math.round(per.b * 10) / 10 : 0} million years ago</div><p>${PERIOD_TEXT[per.name]}</p>`;
+  }
+  updateClimate(t);
+  updateAncestor(t);
+  updateExtinction(t);
+  const ev = nearestEvent(t);
+  if (ev !== lastEvent){
+    lastEvent = ev; const el = document.getElementById("eventCard");
+    el.className = "card event " + ev.kind;
+    el.innerHTML = `<div class="eyebrow">${ev.kind === "extinction" ? "Mass extinction" : ev.kind === "earth" ? "Changing Earth" : "Milestone"} · ${S.fmtShort(ev.ma)}</div><h3 style="margin-top:4px">${S.esc(ev.title)}</h3><p>${S.esc(ev.text)}</p>`;
+    document.querySelectorAll("#milestones button").forEach(b => b.classList.toggle("on", +b.dataset.ma === ev.ma));
+  }
+  const vis = visibleLife(t);
+  const key = vis.map(v => v.key).join();
+  if (key !== lastLife){
+    const prev = new Set(lastLife.split(",")); lastLife = key;
+    const g = document.getElementById("lifeGrid");
+    g.innerHTML = vis.map(l => { const ph = PHOTOS[l.key]; return `<button class="lf${prev.has(l.key) ? "" : " new"}" data-k="${l.key}"><div class="th" style="background-image:url('${ph ? ph.src : ""}')"></div><b>${S.esc(l.name)}</b><span>${S.esc(l.group)}</span></button>`; }).join("");
+    const em = document.getElementById("lifeEmpty"); em.hidden = vis.length > 0;
+    em.textContent = "No fossils from this app's collection at this exact moment. Keep scrubbing, or jump to a milestone below.";
+  }
+}
+/* ---------------- mass extinctions ---------------- */
+const BIG = [
+  { ma: 444, name: "End-Ordovician extinction", lost: "about 85% of species", why: "An ice age drained and chilled the shallow seas." },
+  { ma: 372, name: "Late Devonian extinction", lost: "about 75% of species", why: "Oxygen-starved oceans and climate swings." },
+  { ma: 251.9, name: "The Great Dying", lost: "about 90% of ocean species and 70% of land species", why: "Siberian volcanoes released vast amounts of CO₂: 7 to 10°C+ of warming." },
+  { ma: 201.4, name: "End-Triassic extinction", lost: "more than three quarters of species", why: "Volcanic CO₂ pulses as Pangaea split apart." },
+  { ma: 66, name: "The asteroid", lost: "about 75% of species, including all non-bird dinosaurs", why: "A 10 km asteroid hit Mexico's Yucatán coast." },
+  { ma: 56, name: "PETM hothouse", lost: "30–50% of deep-sea forams (not a mass extinction)", why: "A huge carbon release warmed Earth by about 5°C.", warm: true }
+];
+let lastX = null;
+function updateExtinction(t){
+  const span = Math.abs(DOM[0] - DOM[1]), win = Math.max(span / 70, .00005);
+  const x = BIG.find(b => Math.abs(b.ma - t) <= Math.max(win, b.ma * .012));
+  if (x === lastX) return; lastX = x;
+  const el = document.getElementById("xBan"); el.hidden = !x; if (!x) return;
+  el.style.background = x.warm ? "linear-gradient(90deg,rgba(150,95,20,.92),rgba(110,70,18,.88))" : "";
+  el.style.borderColor = x.warm ? "#d9a441" : "";
+  el.innerHTML = `<span class="tag">${x.warm ? "Great warming" : "Mass extinction"}</span><b>${S.esc(x.name)}</b><span>${S.esc(x.why)} Lost: ${S.esc(x.lost)}.</span><i>Compare with today →</i>`;
+}
+
+/* ---------------- climate panel ---------------- */
+let DOM = [720, 0];
+const CH = { T: {}, C: { log: true }, S: {} };
+function chartX(svg, t){ return 4 + (DOM[0] - t) / (DOM[0] - DOM[1]) * ((svg.clientWidth || 300) - 8); }
+function chartY(k, v, h){ const c = CH[k]; const f = c.log ? (Math.log(v) - Math.log(c.min)) / (Math.log(c.max) - Math.log(c.min)) : (v - c.min) / (c.max - c.min); return h - 4 - Math.max(0, Math.min(1, f)) * (h - 10); }
+function iceSpans(){
+  const sp = DOM[0] - DOM[1];
+  const deep = CL.ice.filter(g => !g.north && !(g.a === 34 && sp < 30)).map(g => [g.b, g.a, g.name]);
+  return deep.concat(GLACIALS.map(([y, o]) => [y, o, "Glacial period"]));
+}
+function drawCharts(){
+  const sp = DOM[0] - DOM[1], fine = sp <= 6;
+  for (const [k, id] of [["T", "chT"], ["C", "chC"], ["S", "chS"]]){
+    const svg = document.getElementById(id), W = svg.clientWidth || 300, H = svg.clientHeight || 74;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const X = t => chartX(svg, t);
+    const fn = k === "T" ? tempAt : k === "C" ? co2At : seaAt;
+    // sample the curve across the visible time window
+    const N = Math.max(60, Math.round(W / 1.5)), pts = [];
+    for (let i = 0; i <= N; i++){ const t = DOM[0] - (DOM[0] - DOM[1]) * i / N; const v = fn(t); if (v != null) pts.push([t, v]); }
+    // band (likely range) from PhanDA, only when zoomed out
+    const band = !fine && k !== "S" ? CL.temp.filter(r => r[0] <= DOM[0] + 10 && r[0] >= DOM[1] - 10).map(r => [r[0], k === "T" ? r[1] : r[4], k === "T" ? r[3] : r[6]]) : [];
+    // y range: fit the visible data (with a little room), keep today's value in view
+    let vals = pts.map(p => p[1]).concat(band.flatMap(b => [b[1], b[2]]));
+    const ref = k === "T" ? 14 : k === "C" ? 280 : 0; vals.push(ref);
+    let mn = Math.min(...vals), mx = Math.max(...vals);
+    if (k === "C"){ mn = Math.max(150, mn * .85); mx = mx * 1.15; } else { const pad = (mx - mn) * .12 + (k === "T" ? .5 : 5); mn -= pad; mx += pad; }
+    CH[k].min = mn; CH[k].max = mx;
+    let s = `<rect x="0" y="0" width="${W}" height="${H}" rx="8" fill="rgba(0,0,0,.22)"/>`;
+    for (const [y, o, name] of iceSpans()){ if (o < DOM[1] || y > DOM[0]) continue; const xa = X(Math.min(o, DOM[0])), xb = X(Math.max(y, DOM[1])); s += `<rect x="${xa}" y="0" width="${Math.max(1.5, xb - xa)}" height="${H}" fill="#7fb8c8" opacity=".17"><title>${S.esc(name)}</title></rect>`; }
+    for (const b of BIG){ if (b.ma > DOM[0] || b.ma < DOM[1]) continue; const xb = X(b.ma); s += `<line x1="${xb}" x2="${xb}" y1="0" y2="${H}" stroke="${b.warm ? "#d9a441" : "#e0472b"}" stroke-width="1.5" stroke-dasharray="3 2" opacity=".8"><title>${S.esc(b.name)}</title></line>`; }
+    if (k !== "S" && DOM[0] > PHAN_MAX){ const xa = X(DOM[0]), xb = X(PHAN_MAX); s += `<rect x="${xa}" y="0" width="${xb - xa}" height="${H}" fill="url(#hatch)"/>${xb - xa > 40 ? `<text x="${(xa + xb) / 2}" y="${H / 2 + 4}" text-anchor="middle" font-size="9.5" fill="#6f6352">no data</text>` : ""}`; }
+    const col = k === "T" ? "#e2734f" : k === "C" ? "#c9b37a" : "#6fb7c4";
+    if (band.length) s += `<path d="M${band.map(b => X(b[0]) + "," + chartY(k, b[2], H)).join("L")}L${band.slice().reverse().map(b => X(b[0]) + "," + chartY(k, b[1], H)).join("L")}Z" fill="${col}" opacity=".22"/>`;
+    const line = pts.map(p => X(p[0]).toFixed(1) + "," + chartY(k, p[1], H).toFixed(1)).join("L");
+    if (k === "S"){ const zero = chartY("S", 0, H); if (pts.length) s += `<path d="M${X(pts[0][0])},${zero}L${line}L${X(pts[pts.length - 1][0])},${zero}Z" fill="#4c9aa8" opacity=".3"/>`; }
+    if (pts.length) s += `<path d="M${line}" fill="none" stroke="${col}" stroke-width="1.7" stroke-linejoin="round"/>`;
+    const lbl = k === "T" ? "Today 14°C" : k === "C" ? "Before 1800: 280" : "Today";
+    s += `<line x1="0" x2="${W}" y1="${chartY(k, ref, H)}" y2="${chartY(k, ref, H)}" stroke="#efe2c4" stroke-opacity=".25" stroke-dasharray="3 3"/><text x="${W - 4}" y="${chartY(k, ref, H) + (k === "C" ? 10 : -3)}" text-anchor="end" font-size="9.5" fill="#9a8b74">${lbl}</text>`;
+    if (k === "C" && mx > 420) s += `<line x1="0" x2="${W}" y1="${chartY(k, 420, H)}" y2="${chartY(k, 420, H)}" stroke="#d0784a" stroke-opacity=".5" stroke-dasharray="2 3"/><text x="${W - 4}" y="${chartY(k, 420, H) - 3}" text-anchor="end" font-size="9.5" fill="#d0784a">Today's air: over 420</text>`;
+    s += `<g class="cur"><line y1="0" y2="${H}" stroke="#efe2c4" stroke-width="1.5"/><circle r="4" fill="#efe2c4" stroke="#14100c" stroke-width="1.5"/></g>`;
+    svg.innerHTML = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#3b3127" stroke-width="2"/></pattern></defs>` + s;
+  }
+  moveCursors(T);
+}
+function moveCursors(t){
+  const vals = { chT: tempAt(t), chC: co2At(t), chS: seaAt(t) }, keys = { chT: "T", chC: "C", chS: "S" };
+  for (const id in vals){
+    const svg = document.getElementById(id), g = svg.querySelector(".cur"); if (!g) continue;
+    const x = chartX(svg, t), v = vals[id];
+    g.setAttribute("transform", `translate(${x},0)`);
+    const c = g.querySelector("circle"); if (v == null) c.setAttribute("opacity", 0); else { c.setAttribute("opacity", 1); c.setAttribute("cy", chartY(keys[id], v, svg.clientHeight || 74)); }
+  }
+}
+function thermo(temp){
+  const lo = 5, hi = 40, top = 22, bot = 238, x = 46, w = 18;
+  const y = v => bot - (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * (bot - top);
+  const col = temp == null ? "#6f6352" : d3.interpolateRgb("#a8322c", "#ff3a1c")(Math.max(0, Math.min(1, (temp - 10) / 24)));
+  let s = `<defs><linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".10"/><stop offset=".45" stop-color="#ffffff" stop-opacity=".02"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`;
+  for (let v = 5; v <= 40; v += 5){ s += `<line x1="${x - 4}" x2="${x - 11}" y1="${y(v)}" y2="${y(v)}" stroke="#9a8b74"/><text x="${x - 14}" y="${y(v) + 3.5}" text-anchor="end" font-size="10" fill="#9a8b74">${v}°</text>`; }
+  for (let v = 6; v <= 40; v++) if (v % 5) s += `<line x1="${x - 4}" x2="${x - 7}" y1="${y(v)}" y2="${y(v)}" stroke="#6f6352"/>`;
+  // glass tube and bulb
+  s += `<rect x="${x - 2}" y="${top - 12}" width="${w + 4}" height="${bot - top + 30}" rx="${(w + 4) / 2}" fill="#120e0a" stroke="#4d4034" stroke-width="1.5"/>`;
+  s += `<circle cx="${x + w / 2}" cy="${bot + 26}" r="20" fill="#120e0a" stroke="#4d4034" stroke-width="1.5"/>`;
+  // mercury
+  const my = temp == null ? bot + 10 : y(temp);
+  s += `<rect x="${x + 3}" y="${my}" width="${w - 6}" height="${bot + 26 - my}" rx="${(w - 6) / 2}" fill="${col}" style="transition:y .25s,height .25s,fill .25s"/>`;
+  s += `<circle cx="${x + w / 2}" cy="${bot + 26}" r="15" fill="${col}" style="transition:fill .25s"/>`;
+  s += `<rect x="${x - 2}" y="${top - 12}" width="${w + 4}" height="${bot - top + 30}" rx="${(w + 4) / 2}" fill="url(#glass)"/>`;
+  // reference marks on the right
+  const mark = (v, label, c) => `<line x1="${x + w + 3}" x2="${x + w + 10}" y1="${y(v)}" y2="${y(v)}" stroke="${c}"/><text x="${x + w + 13}" y="${y(v) + 3.5}" font-size="9.5" fill="${c}">${label}</text>`;
+  for (const [v, l, c] of [[14, "Today", "#cdbd9c"], [11.4, "Ice Age", "#8fc3d2"], [35.6, "Hottest", "#e88a6a"]]) if (temp == null || Math.abs(y(v) - my) > 13) s += mark(v, l, c);
+  if (temp != null) s += `<g style="transition:transform .25s" transform="translate(0,${my})"><rect x="${x + w + 6}" y="-11" width="52" height="20" rx="6" fill="${col}"/><text x="${x + w + 32}" y="3.5" text-anchor="middle" font-size="12" font-weight="700" fill="#14100c">${temp.toFixed(1)}°C</text></g>`;
+  document.getElementById("thermo").innerHTML = s;
+}
+const STATE = t => t == null ? ["No data", "mid"] : t < 16 ? ["Icehouse", "ice"] : t < 20 ? ["Coolhouse", "ice"] : t < 24 ? ["Transitional", "mid"] : t < 28 ? ["Warmhouse", "warm"] : ["Hothouse", "hot"];
+let lastClimKey = "";
+function updateClimate(t){
+  const temp = tempAt(t), co2 = co2At(t), sea = seaAt(t);
+  moveCursors(t);
+  const key = [temp && temp.toFixed(1), co2 && Math.round(co2 / 10), Math.round(sea)].join();
+  if (key === lastClimKey) return; lastClimKey = key;
+  thermo(temp);
+  const [st, cls] = STATE(temp);
+  const p = document.getElementById("climState"); p.textContent = st; p.className = "pill " + cls;
+  document.getElementById("climTitle").textContent = temp == null ? "Before the temperature record" : temp > 14.5 ? `About ${Math.round(temp - 14)}°C warmer than today` : temp < 13.5 ? `About ${Math.round(14 - temp)}°C colder than today` : "About as warm as today";
+  document.getElementById("vT").textContent = temp == null ? "no data" : `${temp.toFixed(1)}°C`;
+  document.getElementById("vC").textContent = co2 == null ? "no data" : `${Math.round(co2 / 10) * 10} ppm${co2 > 600 ? ` · ${(co2 / 280).toFixed(co2 > 2800 ? 0 : 1)}× pre-1800` : ""}`;
+  document.getElementById("vS").textContent = `${sea >= 0 ? "+" : ""}${Math.round(sea / 5) * 5} m`;
+  const ice = CL.ice.filter(g => t <= g.a && t >= g.b).sort((x, y) => (x.a - x.b) - (y.a - y.b))[0];
+    const n = document.getElementById("climNote");
+  const ni = iceN(t);
+  if (ice && ice.north && ni > .55) n.innerHTML = `<b>Glacial period (an ice age within the Ice Age).</b> Ice sheets up to 3 km thick cover much of North America and northern Europe. The sea is about ${Math.round(-sea / 10) * 10} m lower than today, so shallow shelves are dry land, like the bridge between Siberia and Alaska.`;
+  else if (ice && ice.north && ni > .2) n.innerHTML = `<b>The ice is ${seaAt(t - .002) < sea ? "melting back" : "growing"}.</b> During the Ice Age, ice sheets grew and melted dozens of times, about every 41,000 years at first and every 100,000 years for the last million years. Zoom in on the timeline to watch them come and go.`;
+  else if (ice && ice.north) n.innerHTML = `<b>Interglacial: a warm break.</b> The northern ice sheets have melted back, much like today. ${t < .0117 ? "We live in one of these warm breaks, called the Holocene." : "Another glacial period will follow."}`;
+  else if (ice && ice.snowball) n.innerHTML = `<b>${S.esc(ice.name)}.</b> Ice covered almost the entire planet, even near the equator, perhaps for millions of years. Volcanoes slowly built up CO₂ until the world thawed.`;
+  else if (ice) n.innerHTML = `<b>${S.esc(ice.name)}.</b> Ice covered ${S.esc(ice.where)}.${ice.a > 410 ? " (Too old for this map's plate model, so the ice isn't drawn.)" : ""}`;
+  else if (t <= 34) n.innerHTML = `<b>Antarctica is frozen.</b> An ice sheet has covered Antarctica since about 34 million years ago${t < 2.7 ? ", and Greenland since about 2.7 million years ago" : ""}.`;
+  else n.innerHTML = sea > 150 ? "No permanent ice at the poles, and high seas flooded the low parts of the continents." : temp != null && temp > 28 ? "A hothouse world: no polar ice, warm forests near the poles, and tropical seas hotter than a bath." : "No big ice sheets at this time.";
+}
+window.addEventListener("resize", () => { drawCharts(); lastClimKey = ""; updateClimate(T); });
+
+/* ---------------- your ancestor ---------------- */
+let lastAnc = null;
+function updateAncestor(t){
+  const i = ANCESTORS.findIndex(a => t <= a.from && t >= a.to), a = ANCESTORS[Math.max(0, i)];
+  if (a === lastAnc) return; lastAnc = a;
+  const k = ANCESTORS.indexOf(a);
+  document.getElementById("ancCard").innerHTML = `<div class="eyebrow">Your ancestor at this moment</div><h3 style="margin-top:4px">${S.esc(a.name)}</h3>
+    <div class="small muted">${S.esc(a.eg)} · ${S.esc(a.size)}</div><p>${S.esc(a.text)}</p>
+    <div class="links"><a class="btn" href="tree.html#${encodeURIComponent(a.tree)}">See it on the Tree of Life →</a>${a.morph ? `<a class="btn" href="morph.html#${a.morph}">Watch it morph →</a>` : ""}</div>
+    <div class="steps" title="Step ${k + 1} of ${ANCESTORS.length} on the road to you">${ANCESTORS.map((x, j) => `<i class="${j < k ? "done" : j === k ? "now" : ""}"></i>`).join("")}</div>
+    <div class="small muted" style="margin-top:5px">Step ${k + 1} of ${ANCESTORS.length} on the road to you</div>`;
+}
+
+document.getElementById("lifeGrid").addEventListener("click", e => {
+  const b = e.target.closest(".lf"); if (!b) return;
+  const l = LIFE.find(x => x.key === b.dataset.k);
+  const morph = MORPH_OF[l.key];
+  document.getElementById("dlgBody").innerHTML = `<div class="dlg-h"><div><div class="eyebrow">${S.esc(l.group)}</div><h2 style="margin-top:4px">${S.esc(l.name)}</h2>
+    <div class="small muted">${l.from === l.to ? S.fmtMa(l.from) : (l.to === 0 ? `${S.fmtShort(l.from)} to today` : `${S.fmtShort(l.from)} to ${S.fmtShort(l.to)}`)} · ${S.esc(l.place)}</div></div><button class="x" aria-label="Close" onclick="dlg.close()">×</button></div>
+    ${S.photoCard(l.key, l.name)}<p style="margin:0;color:var(--bone-2)">${S.esc(l.blurb)}</p>
+    ${morph ? `<a class="btn" style="justify-self:start;text-decoration:none" href="morph.html#${morph}/${l.key}">See it in the morph sequence →</a>` : ""}`;
+  document.getElementById("dlg").showModal();
+});
+const dlg = document.getElementById("dlg");
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+/* ---------------- milestones ---------------- */
+document.getElementById("milestones").innerHTML = EVENTS.map(e => `<button class="${e.kind}" data-ma="${e.ma}"><small>${S.fmtShort(e.ma)}</small><b>${S.esc(e.title)}</b></button>`).join("");
+document.getElementById("milestones").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; scrub.stop(); animateTo(+b.dataset.ma); });
+function animateTo(target){
+  const d = scrub.domain(); if (target > Math.max(d[0], d[1]) || target < Math.min(d[0], d[1])) scrub.setDomain(fitZoom(target), true);
+  const from = T, t0 = performance.now(), dur = 900;
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; setT(from + (target - from) * e); scrub.set(T, true); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- ice-age picker ---------------- */
+// find the coldest moment (largest ice) near a date in the LR04 record
+const peakIce = (t, w) => { let best = t, bv = -1; for (const [a, d] of Q.lr04) if (Math.abs(a - t) <= w && d > bv){ bv = d; best = a; } return best; };
+const ICE_PICKS = [
+  { g: "Deep time", label: "Sturtian Snowball Earth (~690 million years ago)", t: 690, focus: [0, 0] },
+  { g: "Deep time", label: "Marinoan Snowball Earth (~640 million years ago)", t: 642, focus: [0, 0] },
+  { g: "Deep time", label: "Gaskiers glaciation (~580 million years ago)", t: 580, focus: [0, -30] },
+  { g: "Deep time", label: "Late Ordovician ice age (~444 million years ago)", t: 444, focus: [0, -60] },
+  { g: "Deep time", label: "Late Devonian glaciation (~360 million years ago)", t: 360, focus: [-40, -60] },
+  { g: "Deep time", label: "Late Paleozoic Ice Age, the big one (~300 million years ago)", t: 300, focus: [20, -70] },
+  { g: "Deep time", label: "Antarctica freezes over (~33 million years ago)", t: 32, focus: [0, -80] },
+  { g: "Deep time", label: "Greenland ices up, the Ice Age begins (~2.6 million years ago)", t: peakIce(2.55, .05), focus: [-40, 65], zoom: [3, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Don glaciation: ice deep into Russia (~650,000 years ago)", t: peakIce(.64, .02), focus: [40, 60], zoom: [.8, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Elsterian / Anglian glaciation (~430,000 years ago)", t: peakIce(.44, .02), focus: [20, 60], zoom: [.8, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Saalian: biggest ice in Russia (~140,000 years ago)", t: peakIce(.14, .015), focus: [55, 62], zoom: [.8, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Last warm break, the Eemian (~125,000 years ago)", t: .125, focus: [10, 50], zoom: [.8, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Last Glacial Maximum (~21,000 years ago)", t: peakIce(.021, .006), focus: [-60, 55], zoom: [.1, 0] },
+  { g: "The Ice Age (last 2.6 million years)", label: "Today's warm break, the Holocene", t: .005, focus: [-30, 50], zoom: [.02, 0] }
+];
+(function(){
+  const sel = document.getElementById("icePick"); let html = "", g = "";
+  ICE_PICKS.forEach((p, i) => { if (p.g !== g){ if (g) html += "</optgroup>"; html += `<optgroup label="${S.esc(p.g)}">`; g = p.g; } html += `<option value="${i}">${S.esc(p.label)}</option>`; });
+  sel.insertAdjacentHTML("beforeend", html + "</optgroup>");
+  sel.addEventListener("change", () => {
+    const p = ICE_PICKS[+sel.value]; if (!p) return; scrub.stop();
+    scrub.setDomain((p.zoom || fitZoom(p.t)).slice(), true);
+    animateTo(p.t); spinGlobe(p.focus);
+    sel.value = "";
+  });
+})();
+// turn the globe so the ice faces you (only in globe view)
+function spinGlobe(focus){
+  if (proj !== "globe" || !focus) return;
+  const from = globeRot.slice(), to = [-focus[0], Math.max(-75, Math.min(75, -focus[1]))], t0 = performance.now();
+  let dl = to[0] - from[0]; dl = ((dl + 540) % 360) - 180;
+  const step = now => { const k = Math.min(1, (now - t0) / 900), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    globeRot = [from[0] + dl * e, from[1] + (to[1] - from[1]) * e]; cacheKey = ""; draw(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- controls ---------------- */
+document.getElementById("projSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; proj = b.dataset.p;
+  document.querySelectorAll("#projSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); canvas.classList.toggle("globe", proj === "globe"); size(); });
+document.getElementById("colorBtn").addEventListener("click", e => { colorCont = !colorCont; e.currentTarget.setAttribute("aria-pressed", colorCont); cacheKey = ""; draw(); });
+(function(){ let d = null;
+  canvas.addEventListener("pointerdown", e => { if (proj !== "globe") return; d = [e.clientX, e.clientY, ...globeRot]; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointermove", e => { if (!d) return; globeRot = [d[2] + (e.clientX - d[0]) * .4, Math.max(-80, Math.min(80, d[3] - (e.clientY - d[1]) * .4))]; draw(); });
+  canvas.addEventListener("pointerup", () => d = null);
+})();
+
+let raf = null;
+function setT(v){ T = v; if (!raf) raf = requestAnimationFrame(() => { raf = null; draw(); update(); }); try { history.replaceState(null, "", "#" + (+T.toPrecision(4))); } catch(e){} }
+const ticks = EVENTS.map(e => ({ v: e.ma, c: e.kind === "extinction" ? "#d0784a" : e.kind === "earth" ? "#d9a441" : "#cdbd9c", label: `${S.fmtShort(e.ma)} · ${e.title}`, big: e.kind === "extinction", dot: e.kind === "extinction" }));
+const ZOOMS = [
+  { label: "All (720 Ma)", domain: [720, 0] },
+  { label: "Dinosaurs → now", domain: [252, 0] },
+  { label: "Age of mammals", domain: [66, 0] },
+  { label: "Ice Age (3 Ma)", domain: [3, 0] },
+  { label: "800,000 yrs", domain: [0.8, 0] },
+  { label: "100,000 yrs", domain: [0.1, 0] },
+  { label: "20,000 yrs", domain: [0.02, 0] }
+];
+const fitZoom = t => (ZOOMS.map(z => z.domain).filter(d => t <= d[0] * .98).sort((a, b) => a[0] - b[0])[0] || [720, 0]).slice();
+const axisFor = ([a, b]) => { const span = a - b; return d3.ticks(b, a, span > 300 ? 8 : 7).reverse().map(v => ({ v, label: S.fmtAxis(v), strong: false })); };
+const bandsFor = ([a, b]) => (a - b > 70 ? S.PERIODS : S.EPOCHS).map(p => ({ a: Math.min(p.a, 720), b: p.b, c: p.c, label: p.name, short: p.name[0], title: `${p.name}: ${S.fmtShort(p.a)} to ${S.fmtShort(p.b)}` }));
+const marksFor = ([a, b]) => iceSpans().map(([y, o, name]) => ({ a: o, b: y, c: "#8fc3d2", title: name }));
+const start = parseFloat(location.hash.slice(1));
+T = isFinite(start) ? Math.max(0, Math.min(720, start)) : 252;
+DOM = isFinite(start) ? fitZoom(T) : [720, 0];
+const scrub = S.Scrubber({ domain: [720, 0], value: T, aria: "Time, 720 million years ago to today",
+  zooms: ZOOMS, bands: bandsFor, ticks, axis: axisFor, marks: marksFor,
+  speed: (v, span) => span / 30,
+  keyStep: (v, k, span) => v - k * span / 400,
+  label: v => `${S.fmtMa(v)}<i> · ${(v <= 66 && S.epochAt(v) ? S.epochAt(v).name + " · " : "")}${S.periodAt(v).name}</i>`,
+  onDomain: d => { DOM = d.slice(); drawCharts(); },
+  onChange: setT });
+if (DOM[0] !== 720) scrub.setDomain(DOM, true);
+window.addEventListener("resize", size);
+drawCharts(); size(); update();
+window.addEventListener("hashchange", () => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strata: Morphs, watch evolution animate as you scrub</title>
+<meta name="description" content="Scrub to morph human skulls through 7 million years, dinosaurs into birds, fish into four-legged animals, land mammals into whales and tiny horses into big ones.">
+<meta name="theme-color" content="#14100c">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/rig.css">
+<style>
+.mhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:22px}
+.tabs{margin-top:16px}
+.tabs .seg button{padding:8px 15px;font-size:13.5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:18px;margin-top:16px}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.stage{padding:0}
+.stage-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:16px 18px 0;flex-wrap:wrap}
+.stage-top .nm{font-family:var(--display);font-size:clamp(24px,2.6vw,34px);line-height:1.08}
+.stage-top .nm em{font-style:italic}
+.stage-top .sub{font-size:13px;color:var(--bone-2);margin-top:5px}
+.stage-top .tween{font-size:12px;color:var(--ochre);margin-top:3px;min-height:1.3em}
+#art{display:block;width:100%;height:auto;aspect-ratio:600/420;max-height:min(64vh,580px)}
+.stops{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 16px}
+.stop{border:1px solid var(--line-2);background:rgba(0,0,0,.25);color:var(--bone-2);border-radius:999px;padding:5px 11px;font-size:12.5px;display:flex;gap:6px;align-items:baseline}
+.stop small{color:var(--muted);font-size:11px}
+.stop.on{background:var(--bone);color:var(--soil);border-color:var(--bone)}
+.stop.on small{color:#5a4a36}
+.stop.side{border-style:dashed}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.info{display:grid;gap:14px;align-content:start}
+.facts{padding:16px 18px}
+.facts ul{margin:10px 0 0;padding-left:18px;color:var(--bone-2);font-size:14px}
+.facts li{margin:.35em 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:14px}
+.stat span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.note{padding:14px 16px;border-left:4px solid var(--ochre);font-size:13.5px;color:var(--bone-2)}
+.branch{border:1px dashed var(--ochre);color:var(--ochre);background:transparent}
+.branch[aria-pressed="true"]{background:var(--ochre);color:var(--soil);border-style:solid}
+.rig .ghost path,.rig .ghost ellipse,.rig .ghost circle{fill:none!important;stroke:#efe2c4!important;stroke-width:1!important;opacity:.5;filter:none!important}
+.rig .ghost{opacity:.35}
+.photo .img img.fade{opacity:0}
+.leftcol{display:grid;gap:18px;align-content:start;min-width:0}
+.lineup{padding:16px 18px 18px}
+.lineup-h{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.lineup-row{display:grid;grid-auto-flow:column;grid-auto-columns:132px;gap:10px;overflow-x:auto;margin-top:14px;padding-bottom:6px;scroll-snap-type:x mandatory}
+.lu{scroll-snap-align:start;border:1px solid var(--line);border-radius:12px;background:#0f0b08;padding:0;text-align:left;color:inherit;overflow:hidden;transition:border-color .15s,transform .15s}
+.lu:hover{transform:translateY(-2px);border-color:var(--moss-d)}
+.lu.on{border-color:var(--bone);box-shadow:0 0 0 2px rgba(239,226,196,.25)}
+.lu.sidebranch{border-style:dashed}
+.lu .im{aspect-ratio:1/1;background:#0d0a07 center/cover no-repeat;position:relative}
+.lu .im i{position:absolute;left:6px;top:6px;font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:rgba(20,16,12,.85);color:var(--ochre);padding:2px 6px;border-radius:4px}
+.lu b{display:block;font-size:12.5px;padding:7px 9px 0;line-height:1.25}
+.lu span{display:block;font-size:11px;color:var(--muted);padding:2px 9px 9px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="mhead">
+    <div><div class="eyebrow">Morphs</div><h1 id="title">Human skulls</h1><p class="lede" id="intro"></p></div>
+  </div>
+  <div class="tabs"><div class="seg" id="tabs" role="tablist"></div></div>
+
+  <section class="grid">
+    <div class="leftcol">
+    <div class="card stage">
+      <div class="stage-top">
+        <div><div class="nm" id="nm"></div><div class="sub" id="sub"></div><div class="tween" id="tween"></div></div>
+        <div class="tools">
+          <button class="btn branch" id="branchBtn" hidden aria-pressed="false">Follow the Neanderthal branch</button>
+          <button class="btn" id="ghostBtn" aria-pressed="false" title="Show faint outlines of the stages before and after">Onion skin</button>
+        </div>
+      </div>
+      <svg id="art" class="rig" viewBox="0 0 600 420" role="img" aria-label="Drawing that morphs between the stages">
+        <defs>
+          <linearGradient id="boneGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e7cc"/><stop offset="1" stop-color="#d6c196"/></linearGradient>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c0915f"/><stop offset="1" stop-color="#8a6140"/></linearGradient>
+          <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f7f8c" stop-opacity=".55"/><stop offset="1" stop-color="#16303a" stop-opacity=".9"/></linearGradient>
+          <radialGradient id="spot" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#3a3026" stop-opacity=".9"/><stop offset="1" stop-color="#14100c" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="env"></g><g id="ghosts" class="ghost"></g><g id="fig"></g><g id="inset"></g>
+      </svg>
+      <div class="stops" id="stops"></div>
+    </div>
+  <div class="card lineup" id="lineup" hidden>
+    <div class="lineup-h"><div><div class="eyebrow">The real skulls</div><h2 style="margin-top:4px">Side by side, oldest to newest</h2></div>
+    <p class="muted small" style="margin:0;max-width:52ch">Real fossils and casts behind the drawings. Side views (marked) are shot from the same angle as the drawing. Click one to jump the morph there.</p></div>
+    <div class="lineup-row" id="lineupRow"></div>
+  </div>
+
+    </div>
+    <div class="info">
+      <div id="photo"></div>
+      <div class="card facts"><div class="eyebrow" id="factsH">About this one</div><div class="stats" id="stats"></div><ul id="facts"></ul></div>
+      <div class="card note" id="note"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p><b>How the morphs work.</b> Each animal is drawn from a set of measurements (braincase height, snout length, leg length, feather length and so on). Scrubbing blends those measurements, so the in-between frames are educated sketches, not real animals. The real fossils are the photos. Drawings are simplified and not to scale between sequences. Photos come from Wikimedia Commons, each credited with its license.</p>
+  </footer>
+</main>
+
+<script src="assets/common.js"></script>
+<script src="assets/rigs.js"></script>
+<script src="data/photos.js"></script>
+<script src="data/gallery.js"></script>
+<script src="data/sequences.js"></script>
+<script>
+const S = STRATA;
+S.header("morph");
+let seq = SEQUENCES[0], branch = false, ghosts = false, V = 0, scrub = null, stages = [];
+
+function pathStages(){
+  const main = seq.stages.filter(s => !s.side);
+  if (!branch) return main;
+  const side = seq.stages.find(s => s.side);
+  const pi = main.findIndex(s => s.key === "heidel");
+  return [...main.slice(0, pi + 1), side];
+}
+const ease = t => t * t * (3 - 2 * t);
+function paramsAt(v){
+  const i = Math.min(stages.length - 2, Math.floor(v)), f = v - i;
+  if (stages.length === 1) return stages[0].p;
+  return RIGS.blend(stages[i].p, stages[i + 1].p, ease(Math.max(0, Math.min(1, f))));
+}
+
+/* simple environments behind the animals */
+function env(p, v){
+  const id = seq.id; let s = `<ellipse cx="300" cy="250" rx="320" ry="200" fill="url(#spot)"/>`;
+  if (id === "skulls"){
+    s += `<g opacity=".55"><line x1="70" y1="392" x2="${70 + 10 * 12.2}" y2="392" stroke="#cdbd9c" stroke-width="2"/><line x1="70" y1="386" x2="70" y2="398" stroke="#cdbd9c" stroke-width="2"/><line x1="${70 + 122}" y1="386" x2="${70 + 122}" y2="398" stroke="#cdbd9c" stroke-width="2"/><text x="${70 + 61}" y="380" text-anchor="middle" fill="#cdbd9c" font-size="12" font-family="Inter">about 10 cm</text></g>`;
+  }
+  if (id === "whales" || id === "tetrapods"){
+    const w = p.water, wl = 400 - w * 330;
+    if (w > .02) s += `<path d="M0,${wl} Q75,${wl - 6} 150,${wl} T300,${wl} T450,${wl} T600,${wl} V420 H0Z" fill="url(#waterGrad)"/><path d="M0,${wl} Q75,${wl - 6} 150,${wl} T300,${wl} T450,${wl} T600,${wl}" fill="none" stroke="#9fd0d6" stroke-opacity=".5" stroke-width="1.5"/>`;
+    s += `<path d="M0,${360 + w * 30} C150,${352 + w * 30} 420,${372 + w * 30} 600,${362 + w * 30} V420 H0Z" fill="#2b241c" opacity="${1 - w * .6}"/>`;
+  }
+  if (id === "birds"){
+    s += `<path d="M0,372 C150,366 420,380 600,370 V420 H0Z" fill="#2b241c"/>`;
+    s += `<g transform="translate(470 270) scale(.55)" opacity=".7">${S.fern(200, 190, 3, "#4f6e3a").replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
+  }
+  if (id === "horses"){
+    const forest = 1 - p.leg;
+    s += `<path d="M0,352 C150,348 420,358 600,350 V420 H0Z" fill="${forest > .5 ? "#2b2a1c" : "#3a3420"}"/>`;
+    for (let i = 0; i < 7; i++){ // trees fade out
+      const x = 30 + i * 92 + (i % 2) * 20, h = 120 + (i % 3) * 30;
+      s += `<g opacity="${(forest * .55).toFixed(2)}"><rect x="${x - 4}" y="${352 - h * .45}" width="8" height="${h * .45}" fill="#3b2a1c"/><ellipse cx="${x}" cy="${352 - h * .55}" rx="${26 + (i % 2) * 8}" ry="${h * .3}" fill="#3e5a30"/></g>`;
+    }
+    for (let i = 0; i < 40; i++){ // grass grows in
+      const x = 6 + i * 15, hh = (8 + (i * 7) % 10) * p.leg;
+      s += `<path d="M${x},353 l-3,${-hh} M${x},353 l1,${-hh * 1.2} M${x},353 l4,${-hh * .9}" stroke="#93a25a" stroke-width="1.4" opacity="${(.3 + p.leg * .5).toFixed(2)}"/>`;
+    }
+  }
+  return s;
+}
+
+function render(){
+  const p = paramsAt(V);
+  document.getElementById("env").innerHTML = env(p, V);
+  document.getElementById("fig").innerHTML = RIGS[seq.rig](p);
+  // onion skin: the neighbouring stages as faint outlines
+  let g = "";
+  if (ghosts){ const i = Math.round(V); for (const j of [i - 1, i + 1]) if (stages[j]) g += RIGS[seq.rig](stages[j].p); }
+  document.getElementById("ghosts").innerHTML = g;
+  document.getElementById("inset").innerHTML = seq.rig === "horse"
+    ? `<g transform="translate(462 206)"><rect x="-8" y="-24" width="136" height="168" rx="10" fill="rgba(20,16,12,.65)" stroke="#4d4034"/><text x="60" y="-8" text-anchor="middle" fill="#cdbd9c" font-size="11" font-family="Inter" font-weight="600">FRONT FOOT BONES</text>${RIGS.hoof(p)}</g>` : "";
+  // labels
+  const i = Math.round(V), st = stages[i], f = V - Math.floor(V);
+  const a = stages[Math.floor(V)], b = stages[Math.min(stages.length - 1, Math.floor(V) + 1)];
+  document.getElementById("tween").textContent = f > .04 && f < .96 && a !== b ? `Morphing: ${Math.round((1 - f) * 100)}% ${a.name.split(" (")[0]}, ${Math.round(f * 100)}% ${b.name.split(" (")[0]}` : "";
+  if (render.last !== st){ render.last = st; showStage(st); }
+}
+function showStage(st){
+  document.getElementById("nm").innerHTML = `<em>${S.esc(st.name)}</em>`;
+  document.getElementById("sub").textContent = `${st.nick ? st.nick.replace(/"/g, "") + " · " : ""}${S.fmtMa(st.ma)}${st.side ? " · side branch" : ""}`;
+  document.querySelectorAll(".stop").forEach(b => b.classList.toggle("on", b.dataset.k === st.key));
+  const ph = document.getElementById("photo");
+  const old = ph.querySelector("img"); if (old) old.classList.add("fade");
+  setTimeout(() => { ph.innerHTML = S.photoCard(st.photo, st.name, { preferSide: seq.id === "skulls" }); }, old ? 180 : 0);
+  document.querySelectorAll(".lu").forEach(b => b.classList.toggle("on", b.dataset.k === st.key));
+  document.getElementById("stats").innerHTML = [
+    ["When", S.fmtShort(st.ma)], st.brain ? ["Brain", st.brain] : ["Size", st.size], ["Found in", st.where]
+  ].map(([k, v]) => `<div class="stat"${k === "Found in" ? ' style="grid-column:1/-1"' : ""}><span>${k}</span><b>${S.esc(v)}</b></div>`).join("");
+  document.getElementById("facts").innerHTML = st.facts.map(x => `<li>${S.esc(x)}</li>`).join("");
+  try { history.replaceState(null, "", `#${seq.id}/${st.key}`); } catch(e){}
+}
+
+function load(id, stageKey){
+  seq = SEQUENCES.find(s => s.id === id) || SEQUENCES[0];
+  const side = seq.stages.find(s => s.side);
+  if (stageKey && side && side.key === stageKey) branch = true;
+  if (!side) branch = false;
+  stages = pathStages();
+  document.getElementById("title").textContent = seq.title;
+  document.getElementById("intro").textContent = seq.intro;
+  document.getElementById("note").innerHTML = `<b style="color:var(--ochre)">Good to know.</b> ${S.esc(seq.note)}`;
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === seq.id));
+  const bb = document.getElementById("branchBtn"); bb.hidden = !side; bb.setAttribute("aria-pressed", branch);
+  document.getElementById("stops").innerHTML = stages.map((s, i) => `<button class="stop${s.side ? " side" : ""}" data-i="${i}" data-k="${s.key}">${S.esc(s.name.replace(/ \(.*\)/, "").replace("Australopithecus", "Au.").replace(/^Homo /, "H. "))} <small>${S.fmtShort(s.ma)}</small></button>`).join("");
+  // lineup of the real photos (skulls get side views first)
+  const lu = document.getElementById("lineup");
+  lu.hidden = false;
+  lu.querySelector("h2").textContent = seq.id === "skulls" ? "Side by side, oldest to newest" : "The real fossils, in order";
+  lu.querySelector(".eyebrow").textContent = seq.id === "skulls" ? "The real skulls" : "The real fossils";
+  const luStages = seq.id === "skulls" ? [{ key: "chimp", name: "Chimpanzee (living cousin)", ma: 0, photo: "chimp", cousin: true }, ...seq.stages] : seq.stages;
+  document.getElementById("lineupRow").innerHTML = luStages.map(s => { const ph = S.photosFor(s.photo, seq.id === "skulls")[0];
+    return `<button class="lu${s.side ? " sidebranch" : ""}" data-k="${s.key}"${s.cousin ? " disabled style='opacity:.85;cursor:default'" : ""}><div class="im" style="background-image:url('${ph ? ph.src : ""}')">${ph && ph.side ? "<i>side view</i>" : ""}</div><b>${S.esc(s.name)}</b><span>${s.cousin ? "Today · for comparison" : S.fmtShort(s.ma)}${s.side ? " · side branch" : ""}</span></button>`; }).join("");
+  let start = stageKey ? Math.max(0, stages.findIndex(s => s.key === stageKey)) : 0;
+  V = start; render.last = null;
+  if (scrub) scrub.el.remove();
+  const tone = ["#6b5a45", "#8a7457"];
+  scrub = S.Scrubber({
+    domain: [0, stages.length - 1], value: V, aria: seq.title + " morph",
+    bands: stages.slice(0, -1).map((s, i) => ({ a: i, b: i + 1, c: tone[i % 2], label: "", title: `${s.name} → ${stages[i + 1].name}` })),
+    ticks: stages.map((s, i) => ({ v: i, c: s.side ? "#d9a441" : "#efe2c4", big: true, label: s.name })),
+    axis: stages.map((s, i) => ({ v: i, label: s.name.replace(/ \(.*\)/, "").replace(/^(\w)\w+ (\w+)$/, "$1. $2").replace("Modern ", ""), strong: true })),
+    speed: v => { const f = v - Math.floor(v); return .12 + .55 * Math.sin(Math.PI * f); },
+    keyStep: (v, k) => Math.round(v) + Math.sign(k),
+    label: v => { const st = stages[Math.round(v)]; return `${S.esc(st.name)}<i> · ${S.fmtMa(st.ma)}</i>`; },
+    onChange: v => { V = v; requestAnimationFrame(render); },
+    onRelease: v => { const r = Math.round(v); if (Math.abs(r - v) < .08){ V = r; scrub.set(r, true); render(); } }
+  });
+  render();
+}
+document.getElementById("tabs").innerHTML = SEQUENCES.map(s => `<button data-id="${s.id}" aria-pressed="false">${S.esc(s.short)}</button>`).join("");
+document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b){ branch = false; load(b.dataset.id); } });
+document.getElementById("stops").addEventListener("click", e => {
+  const b = e.target.closest(".stop"); if (!b) return; scrub.stop();
+  const to = +b.dataset.i, from = V, t0 = performance.now(), dur = 300 + 350 * Math.abs(to - from);
+  const step = now => { const k = Math.min(1, (now - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; V = from + (to - from) * e; scrub.set(V, true); render(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+document.getElementById("lineupRow").addEventListener("click", e => {
+  const b = e.target.closest(".lu"); if (!b || b.disabled) return;
+  const i = stages.findIndex(s => s.key === b.dataset.k);
+  if (i < 0){ branch = !branch; load(seq.id, b.dataset.k); return; } // Neanderthal is on the side branch
+  document.querySelector(`.stop[data-i="${i}"]`).click();
+  document.getElementById("art").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("branchBtn").addEventListener("click", e => { branch = !branch; const cur = stages[Math.round(V)].key; load(seq.id, branch ? "heidel" : (cur === "neand" ? "heidel" : cur)); });
+document.getElementById("ghostBtn").addEventListener("click", e => { ghosts = !ghosts; e.currentTarget.setAttribute("aria-pressed", ghosts); render(); });
+const [hid, hk] = location.hash.slice(1).split("/");
+load(hid || "skulls", hk);
+</script>
+</body>
+</html>

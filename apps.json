@@ -49,6 +49,16 @@
       "featured": true
     },
     {
+      "id": "strata",
+      "name": "Strata",
+      "tagline": "Scrub through the history of life",
+      "description": "An interactive journey through 720 million years: drifting continents, ice ages and climate gauges, skulls that morph from ape to human and dinosaurs into birds, and a clickable tree of life, all drawn from scientific data.",
+      "category": "Learning",
+      "url": "https://ryanbehrens.vercel.app/strata/",
+      "image": "img/strata.jpg",
+      "stack": ["D3.js", "SVG animation", "Python data pipelines", "Plate tectonics model"]
+    },
+    {
       "id": "pulse-prep",
       "name": "Pulse Prep",
       "tagline": "Study companion for nursing students",

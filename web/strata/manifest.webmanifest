@@ -1,0 +1,9 @@
+{
+  "name": "Strata: scrub through the history of life",
+  "short_name": "Strata",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#14100c",
+  "theme_color": "#14100c",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
