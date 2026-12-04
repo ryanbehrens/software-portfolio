@@ -37,6 +37,17 @@
       "featured": true
     },
     {
+      "id": "cubelab",
+      "name": "CubeLab",
+      "tagline": "Learn to solve a Rubik's Cube fast",
+      "description": "A 3D cube you can turn with a swipe. Paint in your own scrambled cube and it shows you the solution step by step, or drill each stage of the speed-solving method with a timer.",
+      "category": "Games & hobbies",
+      "url": "https://speed-cube-trainer.vercel.app",
+      "image": "img/cubelab.jpg",
+      "stack": ["React", "three.js", "Solver algorithms"],
+      "featured": true
+    },
+    {
       "id": "modbus-academy",
       "name": "Modbus Academy",
       "tagline": "Learn how industrial machines talk",
@@ -45,8 +56,7 @@
       "url": "https://ryanbehrens.github.io/modbus-academy/",
       "source": "https://github.com/ryanbehrens/modbus-academy",
       "image": "img/modbus-academy.jpg",
-      "stack": ["JavaScript", "Protocol simulation"],
-      "featured": true
+      "stack": ["JavaScript", "Protocol simulation"]
     },
     {
       "id": "strata",
@@ -79,16 +89,6 @@
       "source": "https://github.com/ryanbehrens/fireground-academy",
       "image": "img/fireground-academy.jpg",
       "stack": ["Offline web app"]
-    },
-    {
-      "id": "cubelab",
-      "name": "CubeLab",
-      "tagline": "Learn to solve a Rubik's Cube fast",
-      "description": "A 3D cube you can turn with a swipe. Paint in your own scrambled cube and it shows you the solution step by step, or drill each stage of the speed-solving method with a timer.",
-      "category": "Games & hobbies",
-      "url": "https://speed-cube-trainer.vercel.app",
-      "image": "img/cubelab.jpg",
-      "stack": ["React", "three.js", "Solver algorithms"]
     },
     {
       "id": "chess-trainer",
