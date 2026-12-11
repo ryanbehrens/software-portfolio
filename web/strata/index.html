@@ -26,12 +26,29 @@
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 .oldnote{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);background:rgba(20,16,12,.86);border:1px solid var(--line-2);padding:12px 16px;border-radius:12px;max-width:340px;text-align:center;font-size:13px;color:var(--bone-2)}
 .side{display:grid;gap:18px;align-content:start}
-.xban{position:absolute;left:12px;right:12px;top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(150,40,28,.92),rgba(110,30,22,.88));border:1px solid #e0472b;color:#fff;text-decoration:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.xban{position:absolute;left:12px;right:12px;top:8px;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(150,40,28,.92),rgba(110,30,22,.88));border:1px solid #e0472b;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.xb-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:inherit;text-decoration:none}
 .xban b{font-family:var(--display);font-size:18px;font-weight:600}
 .xban .tag{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:#fff;color:#8a2418;padding:3px 7px;border-radius:5px}
-.xban span{font-size:13px;opacity:.92}
+.xban .xb-why{font-size:13px;opacity:.92}
 .xban i{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:600;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px;white-space:nowrap}
-.xban:hover i{background:rgba(0,0,0,.4)}
+.xb-main:hover i{background:rgba(0,0,0,.4)}
+.xb-x{flex:none;align-self:flex-start;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.25);color:#fff;font-size:18px;line-height:1;padding:0;cursor:pointer}
+.xb-x:hover{background:rgba(0,0,0,.45)}
+.xchip{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;border:1px solid #e0472b;background:rgba(130,34,24,.9);color:#fff;font-size:12px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.xchip::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff8a6a}
+.xchip.warm{border-color:#d9a441;background:rgba(120,80,18,.9)}.xchip.warm::before{background:#f2c46b}
+@media (max-width:700px){
+  .xban{left:6px;right:6px;top:6px;padding:6px 6px 6px 10px;border-radius:10px;gap:6px}
+  .xb-main{flex-wrap:nowrap;gap:8px}
+  .xban .tag{display:none}
+  .xban b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .xban .xb-why{display:none}
+  .xban i{font-size:11.5px;padding:3px 8px}
+  .xban i .long{display:none}
+  .xb-x{width:28px;height:28px;font-size:16px;align-self:center}
+  .xchip{left:6px;top:6px}
+}
 .icepick{appearance:none;-webkit-appearance:none;padding-right:28px;background:var(--slate-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23cdbd9c'/%3E%3C/svg%3E") no-repeat right 11px center;border-color:#5e8c99;color:#cfe9f0;max-width:100%}
 .leftcol{display:grid;gap:18px;align-content:start;min-width:0}
 .climate{padding:16px 18px 14px}
@@ -101,7 +118,7 @@ dialog::backdrop{background:rgba(8,6,4,.7);backdrop-filter:blur(3px)}
           <select class="btn icepick" id="icePick" aria-label="Jump to an ice age"><option value="">❄ Jump to an ice age…</option></select>
         </div>
       </div>
-      <div style="position:relative"><canvas id="map" aria-label="Map of Earth's continents at the selected time"></canvas><div class="oldnote" id="oldNote" hidden></div><a class="xban" id="xBan" hidden href="compare.html"></a></div>
+      <div style="position:relative"><canvas id="map" aria-label="Map of Earth's continents at the selected time"></canvas><div class="oldnote" id="oldNote" hidden></div><div class="xban" id="xBan" hidden><a class="xb-main" id="xBanLink" href="compare.html"></a><button class="xb-x" id="xBanClose" type="button" aria-label="Hide this banner" title="Hide">×</button></div><button class="xchip" id="xChip" type="button" hidden></button></div>
       <div class="map-foot">
         <div class="legend"><span><i style="background:#9c7a52"></i>Land</span><span><i style="background:#3d6b70"></i>Shallow seas over continents</span><span><i style="background:#1d3a42"></i>Deep ocean</span><span><i style="background:#eef6f8"></i>Ice sheets</span><span><i style="background:#d9a441;border-radius:50%"></i>Fossil find site</span></div>
         <span>Continents: Müller et al. 2019 plate model</span>
@@ -481,15 +498,37 @@ const BIG = [
   { ma: 56, name: "PETM hothouse", lost: "30–50% of deep-sea forams (not a mass extinction)", why: "A huge carbon release warmed Earth by about 5°C.", warm: true }
 ];
 let lastX = null;
+// The banner can be hidden with its × button. It then shrinks to a small chip
+// in the map's corner, and tapping the chip brings it back. The choice holds
+// while you keep scrubbing, so it doesn't pop back over the map at every event.
+let xHidden = false;
+try { xHidden = sessionStorage.getItem("strata-xban") === "hidden"; } catch(e){}
+function showExtinction(){
+  const x = lastX;
+  document.getElementById("xBan").hidden = !x || xHidden;
+  document.getElementById("xChip").hidden = !x || !xHidden;
+}
+function setXHidden(h){
+  xHidden = h; try { sessionStorage.setItem("strata-xban", h ? "hidden" : "shown"); } catch(e){}
+  showExtinction();
+  const target = document.getElementById(h ? "xChip" : "xBanClose"); if (!target.hidden) target.focus();
+}
 function updateExtinction(t){
   const span = Math.abs(DOM[0] - DOM[1]), win = Math.max(span / 70, .00005);
   const x = BIG.find(b => Math.abs(b.ma - t) <= Math.max(win, b.ma * .012));
   if (x === lastX) return; lastX = x;
-  const el = document.getElementById("xBan"); el.hidden = !x; if (!x) return;
+  showExtinction(); if (!x) return;
+  const el = document.getElementById("xBan"), kind = x.warm ? "Great warming" : "Mass extinction";
   el.style.background = x.warm ? "linear-gradient(90deg,rgba(150,95,20,.92),rgba(110,70,18,.88))" : "";
   el.style.borderColor = x.warm ? "#d9a441" : "";
-  el.innerHTML = `<span class="tag">${x.warm ? "Great warming" : "Mass extinction"}</span><b>${S.esc(x.name)}</b><span>${S.esc(x.why)} Lost: ${S.esc(x.lost)}.</span><i>Compare with today →</i>`;
+  document.getElementById("xBanLink").innerHTML = `<span class="tag">${kind}</span><b>${S.esc(x.name)}</b><span class="xb-why">${S.esc(x.why)} Lost: ${S.esc(x.lost)}.</span><i>Compare<span class="long"> with today</span> →</i>`;
+  const chip = document.getElementById("xChip");
+  chip.classList.toggle("warm", !!x.warm);
+  chip.textContent = kind;
+  chip.setAttribute("aria-label", `${kind}: ${x.name}. Show details`);
 }
+document.getElementById("xBanClose").addEventListener("click", () => setXHidden(true));
+document.getElementById("xChip").addEventListener("click", () => setXHidden(false));
 
 /* ---------------- climate panel ---------------- */
 let DOM = [720, 0];
