@@ -32,8 +32,9 @@
       "category": "Data & civics",
       "url": "https://yeas-and-nays.vercel.app",
       "source": "https://github.com/ryanbehrens/yeas-and-nays",
+      "evals": "https://yeas-and-nays.vercel.app/evals",
       "image": "img/yeas-and-nays.jpg",
-      "stack": ["D3.js", "Python data pipelines"],
+      "stack": ["D3.js", "Python data pipelines", "Claude API", "LLM evaluation"],
       "featured": true
     },
     {
