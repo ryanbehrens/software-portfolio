@@ -35,6 +35,7 @@ func TestParseRejectsBadEntries(t *testing.T) {
 		{"missing name", `{"apps":[{"id":"a","url":"https://a.com"}]}`, "name is required"},
 		{"bad url", `{"apps":[{"id":"a","name":"A","url":"ftp://a.com"}]}`, "url"},
 		{"bad source", `{"apps":[{"id":"a","name":"A","url":"https://a.com","source":"github"}]}`, "source"},
+		{"bad evals", `{"apps":[{"id":"a","name":"A","url":"https://a.com","evals":"/evals"}]}`, "evals"},
 		{"external case study", `{"apps":[{"id":"a","name":"A","url":"https://a.com","caseStudy":"https://evil.com/x"}]}`, "caseStudy"},
 		{"protocol-relative case study", `{"apps":[{"id":"a","name":"A","url":"https://a.com","caseStudy":"//evil.com/x"}]}`, "caseStudy"},
 	}

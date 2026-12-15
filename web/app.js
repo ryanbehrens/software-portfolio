@@ -103,6 +103,8 @@
       if (app.source) src.href = app.source; else src.remove();
       const cs = $(".case", el);
       if (app.caseStudy) cs.href = app.caseStudy; else cs.remove();
+      const ev = $(".evals", el);
+      if (app.evals) ev.href = app.evals; else ev.remove();
       featured.append(el);
     }
 

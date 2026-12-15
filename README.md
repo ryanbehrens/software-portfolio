@@ -50,7 +50,7 @@ apps.json ──► config ──► monitor ──(every 5 min, 8 checks at a t
    }
    ```
 
-   Optional: `"featured": true` puts it in the big section at the top. For a link that isn't yours to ping (like an app store page), add `"monitor": false` and a `"badge": "On Google Play"`.
+   Optional: `"featured": true` puts it in the big section at the top. For a link that isn't yours to ping (like an app store page), add `"monitor": false` and a `"badge": "On Google Play"`. A featured app with an AI feature can add `"evals": "https://…"`, a page showing how that feature is tested; it shows as a "See the AI eval results" button on the card.
 
 2. Take its screenshot:
 
