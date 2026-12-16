@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azul Trainer | Ryan Behrens</title>
+<meta name="description" content="Plan your wall in the board game Azul: score every placement round by round and search for the highest-scoring patterns.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: #12192b;
+  color: #e8e8e8;
+  min-height: 100vh;
+}
+
+header {
+  background: #0d1420;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 2px solid #1e3a5f;
+}
+
+header h1 { font-size: 22px; color: #f0a22e; letter-spacing: 1px; }
+header span { color: #6b8caa; font-size: 13px; }
+
+.layout {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  max-width: 1100px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+
+/* ── BOARD ── */
+.board-col { flex: 0 0 auto; }
+
+.wall-labels-top {
+  display: flex;
+  margin-left: 30px;
+  margin-bottom: 4px;
+}
+.wall-labels-top span {
+  width: 70px;
+  text-align: center;
+  font-size: 11px;
+  color: #4a6a88;
+}
+
+.wall-row-wrap { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.row-lbl { font-size: 11px; color: #4a6a88; width: 24px; text-align: right; }
+
+.wall-row { display: flex; gap: 4px; }
+
+.cell {
+  width: 70px;
+  height: 70px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255,255,255,0.08);
+  transition: transform 0.1s, border-color 0.1s;
+  user-select: none;
+}
+
+.cell.empty-cell {
+  opacity: 0.28;
+}
+.cell.empty-cell:hover {
+  opacity: 0.55;
+  border-color: rgba(255,255,255,0.3);
+  transform: scale(1.04);
+}
+.cell.filled-cell {
+  opacity: 1;
+  border-color: rgba(255,255,255,0.18);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.cell.filled-cell:hover {
+  transform: scale(1.07);
+  border-color: rgba(255,255,255,0.6);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+.cell.drag-target {
+  border-color: #fff !important;
+  transform: scale(1.1) !important;
+  opacity: 1 !important;
+}
+.cell.invalid-drop { border-color: #e94560 !important; }
+
+/* tile inner — sizing only; patterns drawn by JS SVG */
+.cell-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 5px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* round badge */
+.round-badge {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  background: rgba(0,0,0,0.65);
+  border-radius: 4px;
+  font-size: 9px;
+  color: #fff;
+  padding: 1px 3px;
+  z-index: 2;
+  font-weight: 700;
+}
+
+/* per-tile score */
+.tile-score {
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  background: rgba(0,0,0,0.65);
+  border-radius: 4px;
+  font-size: 10px;
+  color: #f0a22e;
+  padding: 1px 4px;
+  z-index: 2;
+  font-weight: 700;
+}
+
+/* ── SCORE PANEL below board ── */
+.score-strip {
+  margin-top: 12px;
+  background: #0d1420;
+  border-radius: 10px;
+  padding: 12px 16px;
+  border: 1px solid #1e3a5f;
+}
+.score-strip h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #4a6a88; margin-bottom: 10px; }
+.score-rows { display: flex; gap: 8px; flex-wrap: wrap; }
+.score-round-chip {
+  background: #1a2a40;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.score-round-chip .rnd { color: #4a6a88; font-size: 10px; }
+.score-round-chip .pts { color: #f0a22e; font-weight: 700; font-size: 15px; }
+
+/* ── RIGHT COLUMN ── */
+.right-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.panel {
+  background: #0d1420;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #1e3a5f;
+}
+.panel-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #4a6a88;
+  margin-bottom: 12px;
+}
+
+/* Total Score */
+.total-score-num {
+  font-size: 56px;
+  font-weight: 900;
+  color: #f0a22e;
+  line-height: 1;
+  text-align: center;
+}
+.score-breakdown {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.sb-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #1a2a40;
+  color: #8aaccc;
+}
+.sb-row span:last-child { color: #e8e8e8; font-weight: 600; }
+
+/* Color Picker */
+.color-picker-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.color-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.1s, border-color 0.1s;
+  position: relative;
+}
+.color-btn:hover { transform: scale(1.1); }
+.color-btn.active { border-color: white; transform: scale(1.15); }
+.color-btn.eraser-btn {
+  background: #1e3a5f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #8aaccc;
+}
+.color-btn.eraser-btn.active { border-color: #e94560; color: white; }
+.color-hint {
+  font-size: 11px;
+  color: #4a6a88;
+  margin-top: 8px;
+}
+/* little swatch inside color btn */
+.color-btn-inner {
+  position: absolute;
+  inset: 4px;
+  border-radius: 4px;
+}
+
+/* Round Selector */
+.round-pips { display: flex; gap: 6px; }
+.round-pip {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #1e3a5f;
+  background: #1a2a40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.1s;
+  color: #8aaccc;
+}
+.round-pip:hover { border-color: #4a6a88; }
+.round-pip.active { border-color: #f0a22e; background: #f0a22e; color: #12192b; }
+.round-pip.has-tiles { border-color: #2e5a8e; }
+
+/* Buttons */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: all 0.15s;
+  margin-top: 8px;
+}
+.btn-primary { background: #1a6fc4; color: white; }
+.btn-primary:hover { background: #1557a0; }
+.btn-danger { background: #2d1a1a; color: #e94560; border: 1px solid #4a1a1a; }
+.btn-danger:hover { background: #3d2020; }
+.btn-gold { background: #f0a22e; color: #12192b; }
+.btn-gold:hover { background: #d8901a; }
+
+/* Optimizer */
+.opt-config { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.opt-field { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 80px; }
+.opt-field label { font-size: 11px; color: #4a6a88; }
+.opt-field select, .opt-field input {
+  background: #1a2a40;
+  border: 1px solid #1e3a5f;
+  color: white;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.opt-results { margin-top: 10px; max-height: 280px; overflow-y: auto; }
+.opt-result {
+  background: #1a2a40;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: border-color 0.1s;
+}
+.opt-result:hover { border-color: #f0a22e; }
+.opt-result.rank1 { border-color: #c89020; }
+.opt-result-top { display: flex; justify-content: space-between; align-items: center; }
+.opt-rank { font-size: 11px; color: #4a6a88; }
+.opt-score { font-size: 18px; font-weight: 900; color: #f0a22e; }
+.opt-pattern { font-size: 10px; color: #4a6a88; margin-top: 4px; font-family: monospace; line-height: 1.6; }
+.opt-label { font-size: 10px; color: #8aaccc; margin-top: 3px; }
+
+.loading-msg { text-align: center; color: #4a6a88; padding: 16px; font-style: italic; font-size: 13px; }
+
+/* color backgrounds — match actual Azul game tile hues */
+.bg-blue   { background: #0E2470; }
+.bg-yellow { background: #6E3A06; }
+.bg-red    { background: #620A0A; }
+.bg-black  { background: #090C16; }
+.bg-teal   { background: #085E6E; }
+
+/* ── Round Replay styles ── */
+.cell.highlight-round {
+  border-color: #22c55e !important;
+  box-shadow: 0 0 0 2px #22c55e, 0 0 14px rgba(34,197,94,0.55) !important;
+  opacity: 1 !important;
+}
+.cell.past-round {
+  opacity: 0.72 !important;
+  filter: saturate(0.7) brightness(0.85);
+  border-color: rgba(255,255,255,0.30) !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.18) !important;
+}
+.score-round-chip {
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.1s, border-color 0.1s;
+}
+.score-round-chip:hover { background: #243a54; }
+.score-round-chip.view-active {
+  background: #0d2a18;
+  border-color: #22c55e;
+}
+.row-score-right {
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #22c55e;
+  white-space: nowrap;
+}
+.view-round-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0d2a18;
+  border: 1px solid #22c55e;
+  border-radius: 8px;
+  padding: 7px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #22c55e;
+}
+.view-round-banner button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #22c55e;
+  color: #22c55e;
+  border-radius: 4px;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+.view-round-banner button:hover { background: #22c55e; color: #0d1420; }
+header a, .credit a { color: inherit; }
+.credit { max-width: 1100px; margin: 0 auto; padding: 0 20px 24px; font-size: 12px; color: #6b8caa; line-height: 1.5; }
+
+/* Phones and small tablets: one column, and a board that fits the screen */
+@media (max-width: 860px) {
+  header { flex-wrap: wrap; gap: 4px 14px; padding: 12px 16px; }
+  .layout { flex-direction: column; padding: 14px 12px; gap: 14px; --c: min(70px, calc((100vw - 74px) / 5)); }
+  .board-col, .right-col { width: 100%; min-width: 0; }
+  .cell { width: var(--c); height: var(--c); }
+  .wall-labels-top span { width: calc(var(--c) + 4px); }
+  .score-strip, .score-rows { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎲 Azul Trainer</h1>
+  <span>Scoring optimizer and competition prep, by <a href="/">Ryan Behrens</a></span>
+</header>
+
+<div class="layout">
+
+  <!-- LEFT: Board -->
+  <div class="board-col">
+    <div class="wall-labels-top" id="col-labels-top"></div>
+    <div id="board-rows"></div>
+
+    <!-- Per-round score breakdown -->
+    <div class="score-strip">
+      <h3>Round Scores — click a round to replay it on the board</h3>
+      <div class="score-rows" id="round-score-chips"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Controls -->
+  <div class="right-col">
+
+    <!-- Total Score -->
+    <div class="panel">
+      <div class="panel-title">Total Score</div>
+      <div class="total-score-num" id="total-score-num">0</div>
+      <div class="score-breakdown">
+        <div class="sb-row"><span>Wall placement score</span><span id="sb-placement">0</span></div>
+        <div class="sb-row" id="sb-row-rows"><span>Complete rows (+2 each)</span><span id="sb-rows">0</span></div>
+        <div class="sb-row" id="sb-row-cols"><span>Complete columns (+7 each)</span><span id="sb-cols">0</span></div>
+        <div class="sb-row" id="sb-row-colors"><span>Complete colors (+10 each)</span><span id="sb-colors">0</span></div>
+      </div>
+      <button id="bonus-toggle" class="btn btn-primary"
+        style="margin-top:10px;font-size:12px;padding:7px;"
+        onclick="showBonuses=!showBonuses;renderBoard();">✓ Bonuses ON</button>
+    </div>
+
+    <!-- Tile Picker -->
+    <div class="panel">
+      <div class="panel-title">Tile Color</div>
+      <div class="color-picker-row" id="color-picker"></div>
+      <div class="color-hint" id="color-hint">Select a color, then click a board cell to place it. Drag placed tiles to move them. The wall only accepts the correct color per cell.</div>
+    </div>
+
+    <!-- Round Selector -->
+    <div class="panel">
+      <div class="panel-title">Active Round (for tracking)</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <label style="font-size:11px;color:#4a6a88;white-space:nowrap;">Total rounds</label>
+        <select id="max-rounds-select" onchange="setMaxRounds(this.value)"
+          style="background:#1a2a40;border:1px solid #1e3a5f;color:white;padding:5px 8px;border-radius:6px;font-size:12px;flex:1;">
+          <option value="5" selected>5 rounds</option>
+          <option value="6">6 rounds</option>
+          <option value="7">7 rounds</option>
+          <option value="8">8 rounds</option>
+          <option value="9">9 rounds</option>
+          <option value="10">10 rounds</option>
+        </select>
+      </div>
+      <div class="round-pips" id="round-pips" style="flex-wrap:wrap;"></div>
+      <div style="margin-top:10px;">
+        <button id="strict-toggle" class="btn btn-primary"
+          style="font-size:12px;padding:7px;margin-top:0;"
+          onclick="strictMode=!strictMode;updateStrictToggle();renderBoard();">
+          ✕ 1-Tile-Per-Row OFF
+        </button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="btn btn-danger" onclick="clearBoard()" style="flex:1;margin-top:0;">Clear Board</button>
+        <button class="btn btn-primary" onclick="clearRound()" style="flex:1;margin-top:0;">Clear Round</button>
+      </div>
+    </div>
+
+    <!-- Optimizer -->
+    <div class="panel">
+      <div class="panel-title">Pattern Optimizer</div>
+      <div class="opt-config">
+        <div class="opt-field">
+          <label>Fill rows</label>
+          <select id="opt-rows">
+            <option value="2">Top 2 rows</option>
+            <option value="3" selected>Top 3 rows</option>
+            <option value="4">Top 4 rows</option>
+            <option value="5">All 5 rows</option>
+          </select>
+        </div>
+        <div class="opt-field">
+          <label>Rounds</label>
+          <input type="number" id="opt-rounds" value="5" min="1" max="5" style="width:60px;">
+        </div>
+        <div class="opt-field">
+          <label>Show top</label>
+          <select id="opt-top">
+            <option value="5" selected>5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="30">30</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="runOptimizer()">▶ Find Optimal Patterns</button>
+      <div id="opt-results" class="opt-results"></div>
+    </div>
+
+  </div>
+</div>
+
+<p class="credit">An unofficial fan-made practice tool, not affiliated with or endorsed by the publisher or designer of Azul. Tile patterns are drawn in code for this page.</p>
+
+<script>
+// ═══════════════════════════════════════
+//  AZUL CONSTANTS
+// ═══════════════════════════════════════
+
+const COLORS = ['blue','yellow','red','black','teal'];
+
+// Standard Azul wall — wall[row][col] = required color
+const WALL = [
+  ['blue',  'yellow','red',  'black','teal' ],
+  ['teal',  'blue',  'yellow','red', 'black'],
+  ['black', 'teal',  'blue', 'yellow','red' ],
+  ['red',   'black', 'teal', 'blue', 'yellow'],
+  ['yellow','red',   'black','teal', 'blue' ]
+];
+
+const COLOR_HEX = {
+  blue:   '#2563EB',
+  yellow: '#CA8A04',
+  red:    '#DC2626',
+  black:  '#374151',
+  teal:   '#0891B2'
+};
+
+const ROUND_COLORS = ['#e94560','#3b82f6','#22c55e','#a855f7','#f59e0b','#06b6d4','#f97316','#ec4899','#84cc16','#6366f1'];
+
+// ═══════════════════════════════════════
+//  TILE PATTERN RENDERER (SVG)
+// ═══════════════════════════════════════
+
+function createTilePattern(color, ghost = false) {
+  const ns = 'http://www.w3.org/2000/svg';
+  // ghost = empty-cell hint: no background, patterns very faint
+  const alpha = ghost ? 0.22 : 1.0;
+
+  function e(tag, attrs, parent) {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+    if (parent) parent.appendChild(el);
+    return el;
+  }
+
+  const svg = e('svg', { viewBox:'0 0 60 60', width:'100%', height:'100%',
+    style:'display:block;border-radius:4px;overflow:visible;' });
+
+  // Tile base colors — matched to actual Azul game tile colours
+  const BASE = { blue:'#1A3490', yellow:'#B86210', red:'#9A1010', black:'#111828', teal:'#0D7A8C' };
+
+  // Pattern colour — teal uses near-white to match the real game's white-on-cyan look
+  const PAT = { blue:[110,178,255], yellow:[255,192,40], red:[255,100,100], black:[150,168,205], teal:[230,248,252] };
+
+  function rgba(op) {
+    const [r,g,b] = PAT[color];
+    return `rgba(${r},${g},${b},${(op * alpha).toFixed(2)})`;
+  }
+
+  if (!ghost) {
+    // Full ceramic tile: rich base colour + subtle inset border for 3-D feel
+    e('rect', { width:'60', height:'60', fill: BASE[color], rx:'4' }, svg);
+    // Light bevel top-left
+    e('line', { x1:'3',y1:'3', x2:'57',y2:'3',  stroke:'rgba(255,255,255,0.12)', 'stroke-width':'2' }, svg);
+    e('line', { x1:'3',y1:'3', x2:'3', y2:'57', stroke:'rgba(255,255,255,0.12)', 'stroke-width':'2' }, svg);
+    // Dark bevel bottom-right
+    e('line', { x1:'57',y1:'57', x2:'3', y2:'57', stroke:'rgba(0,0,0,0.25)', 'stroke-width':'2' }, svg);
+    e('line', { x1:'57',y1:'57', x2:'57',y2:'3',  stroke:'rgba(0,0,0,0.25)', 'stroke-width':'2' }, svg);
+  }
+
+  // ── Outer tile frame ──
+  e('rect', { x:'4',y:'4', width:'52',height:'52', fill:'none',
+    stroke: rgba(ghost ? 0.35 : 0.22), 'stroke-width': ghost ? '1':'1.8', rx:'2' }, svg);
+
+  if (color === 'blue') {
+    // ══ 8-arm snowflake (classic Azul blue tile) ══
+    // 8 radiating arms with two pairs of branch ticks on each
+    for (let i = 0; i < 8; i++) {
+      const a  = i * Math.PI / 4 - Math.PI / 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const ex = 30 + 24*ca, ey = 30 + 24*sa;
+      e('line', { x1:'30',y1:'30', x2:ex.toFixed(1),y2:ey.toFixed(1),
+        stroke:rgba(0.58), 'stroke-width':'2.6', 'stroke-linecap':'round' }, svg);
+      // Two sets of branch ticks per arm
+      for (const dist of [12, 20]) {
+        const mx = 30 + dist*ca, my = 30 + dist*sa;
+        const pw = 4.5, px = pw*(-sa), py = pw*ca;
+        e('line', { x1:(mx-px).toFixed(1),y1:(my-py).toFixed(1),
+                    x2:(mx+px).toFixed(1),y2:(my+py).toFixed(1),
+          stroke:rgba(0.48), 'stroke-width':'1.9', 'stroke-linecap':'round' }, svg);
+      }
+    }
+    // Decorative inner ring
+    e('circle', { cx:'30',cy:'30',r:'10', fill:'none', stroke:rgba(0.58), 'stroke-width':'1.8' }, svg);
+    // Centre dot
+    e('circle', { cx:'30',cy:'30',r:'4', fill:rgba(0.85) }, svg);
+
+  } else if (color === 'yellow') {
+    // ══ Quatrefoil floral medallion (4-petal flower) ══
+    // 4 overlapping circles create the classic clover/petal look
+    const leafR = 13, leafD = 10;
+    const centers = [[30,30-leafD],[30+leafD,30],[30,30+leafD],[30-leafD,30]];
+    for (const [cx,cy] of centers)
+      e('circle', { cx,cy,r:leafR, fill:rgba(0.28), stroke:rgba(0.50), 'stroke-width':'1.6' }, svg);
+    // Diamond outer frame
+    e('polygon', { points:'30,4 56,30 30,56 4,30',
+      fill:'none', stroke:rgba(0.45), 'stroke-width':'1.8' }, svg);
+    // Dots at diamond corners
+    for (const [cx,cy] of [[30,4],[56,30],[30,56],[4,30]])
+      e('circle', { cx,cy,r:'3', fill:rgba(0.68) }, svg);
+    // Centre medallion
+    e('circle', { cx:'30',cy:'30',r:'8', fill:rgba(0.45), stroke:rgba(0.65), 'stroke-width':'1.6' }, svg);
+    e('circle', { cx:'30',cy:'30',r:'3.5', fill:rgba(0.92) }, svg);
+
+  } else if (color === 'red') {
+    // ══ Curved pinwheel / fan (Azul red tile) ══
+    // 4 arc-segment blades, each sweeping 90°
+    const blades = [
+      'M30,30 L30,7 A23,23 0 0,1 53,30 Z',
+      'M30,30 L53,30 A23,23 0 0,1 30,53 Z',
+      'M30,30 L30,53 A23,23 0 0,1 7,30 Z',
+      'M30,30 L7,30 A23,23 0 0,1 30,7 Z',
+    ];
+    for (const d of blades)
+      e('path', { d, fill:rgba(0.38), stroke:rgba(0.55), 'stroke-width':'1.3', 'stroke-linejoin':'round' }, svg);
+    // Outer circle
+    e('circle', { cx:'30',cy:'30',r:'23', fill:'none', stroke:rgba(0.28), 'stroke-width':'1.3' }, svg);
+    // Rotated square overlay
+    const sq = e('rect', { x:'13',y:'13', width:'34',height:'34',
+      fill:'none', stroke:rgba(0.42), 'stroke-width':'1.8' }, svg);
+    sq.setAttribute('transform','rotate(45,30,30)');
+    // Centre hub
+    e('circle', { cx:'30',cy:'30',r:'5.5', fill:rgba(0.88) }, svg);
+
+  } else if (color === 'black') {
+    // ══ Concentric rings with 8-dot border (Azul black tile) ══
+    for (const [r,op] of [[22,0.30],[16,0.37],[10,0.44]])
+      e('circle', { cx:'30',cy:'30',r, fill:'none', stroke:rgba(op), 'stroke-width':'1.9' }, svg);
+    // 8 small dots evenly spaced on outer orbit
+    for (let i = 0; i < 8; i++) {
+      const a  = i * Math.PI / 4 - Math.PI / 2;
+      e('circle', { cx:(30+27*Math.cos(a)).toFixed(1), cy:(30+27*Math.sin(a)).toFixed(1),
+        r:'2.4', fill:rgba(0.50) }, svg);
+    }
+    // Centre filled dot
+    e('circle', { cx:'30',cy:'30',r:'4.5', fill:rgba(0.80) }, svg);
+
+  } else if (color === 'teal') {
+    // ══ 4-arm diamond cross (Azul cyan/teal tile) ══
+    // Each arm is a lozenge/diamond shape, distinctly different from blue's snowflake
+    for (let i = 0; i < 4; i++) {
+      const a   = i * Math.PI / 2 - Math.PI / 2;
+      const ca  = Math.cos(a), sa = Math.sin(a);
+      const len = 25, hw = 7;   // arm length, half-width at mid
+      // Diamond: tip → left-shoulder → base-center → right-shoulder
+      const tip = [30+len*ca, 30+len*sa];
+      const mL  = [30+(len*0.44)*ca + hw*(-sa), 30+(len*0.44)*sa + hw*ca];
+      const mR  = [30+(len*0.44)*ca - hw*(-sa), 30+(len*0.44)*sa - hw*ca];
+      const pts = `${tip[0].toFixed(1)},${tip[1].toFixed(1)} ${mL[0].toFixed(1)},${mL[1].toFixed(1)} 30,30 ${mR[0].toFixed(1)},${mR[1].toFixed(1)}`;
+      e('polygon', { points:pts, fill:rgba(0.40), stroke:rgba(0.58), 'stroke-width':'1.3' }, svg);
+    }
+    // Inner ring
+    e('circle', { cx:'30',cy:'30',r:'11', fill:'none', stroke:rgba(0.50), 'stroke-width':'1.8' }, svg);
+    // 4 accent dots on diagonals
+    for (let i = 0; i < 4; i++) {
+      const a = i * Math.PI / 2 + Math.PI / 4;
+      e('circle', { cx:(30+18*Math.cos(a)).toFixed(1), cy:(30+18*Math.sin(a)).toFixed(1),
+        r:'2.8', fill:rgba(0.58) }, svg);
+    }
+    // Centre dot
+    e('circle', { cx:'30',cy:'30',r:'5', fill:rgba(0.88) }, svg);
+  }
+
+  return svg;
+}
+
+// ═══════════════════════════════════════
+//  UNIFIED SCORING  (always round-order, row-first within round)
+// ═══════════════════════════════════════
+
+// Single source of truth: scores every tile in round order (top row first within each round).
+// Tiles with no round assignment are scored last in row-major order.
+function computeAllScores() {
+  const tmp      = Array(5).fill(null).map(() => Array(5).fill(null));
+  const perCell  = Array(5).fill(null).map(() => Array(5).fill(0));
+  const roundTotals = {};
+  let total = 0;
+
+  for (let rnd = 1; rnd <= maxRounds; rnd++) {
+    let rndScore = 0;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (board[r][c] && tileRound[r][c] === rnd) {
+          const s = scorePlacement(tmp, r, c);
+          perCell[r][c] = s;
+          rndScore += s;
+          total += s;
+          tmp[r][c] = board[r][c];
+        }
+      }
+    }
+    if (rndScore > 0) roundTotals[rnd] = rndScore;
+  }
+
+  // Tiles placed without a round number (manual free-place mode)
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (board[r][c] && !tileRound[r][c]) {
+        const s = scorePlacement(tmp, r, c);
+        perCell[r][c] = s;
+        total += s;
+        tmp[r][c] = board[r][c];
+      }
+    }
+  }
+
+  return { total, perCell, roundTotals };
+}
+
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+
+let board      = Array(5).fill(null).map(() => Array(5).fill(null));  // null | color string
+let tileRound  = Array(5).fill(null).map(() => Array(5).fill(null));  // null | 1-5
+let selectedColor = 'blue';
+let currentRound  = 1;
+let dragSrc   = null;   // {r, c}
+let viewRound    = null;   // null = show all | 1-5 = replay up to this round
+let showBonuses  = true;   // toggle end-game bonuses in score display
+let strictMode   = false;  // enforce 1 tile per row per round
+let maxRounds    = 5;      // total rounds being tracked (5–10)
+
+// ═══════════════════════════════════════
+//  SCORING
+// ═══════════════════════════════════════
+
+// Score earned for placing a tile at (r,c) given current board state b
+function scorePlacement(b, r, c) {
+  let h = 1;
+  for (let cc = c-1; cc >= 0 && b[r][cc]; cc--) h++;
+  for (let cc = c+1; cc <  5 && b[r][cc]; cc++) h++;
+
+  let v = 1;
+  for (let rr = r-1; rr >= 0 && b[rr][c]; rr--) v++;
+  for (let rr = r+1; rr <  5 && b[rr][c]; rr++) v++;
+
+  if (h === 1 && v === 1) return 1;
+  return (h > 1 ? h : 0) + (v > 1 ? v : 0);
+}
+
+// Score the whole board by simulating placement top-to-bottom, left-to-right (Azul scoring order)
+function scoreBoard(b) {
+  const tmp = Array(5).fill(null).map(() => Array(5).fill(null));
+  let total = 0;
+  const perCell = Array(5).fill(null).map(() => Array(5).fill(0));
+
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (b[r][c]) {
+        const s = scorePlacement(tmp, r, c);
+        perCell[r][c] = s;
+        total += s;
+        tmp[r][c] = b[r][c];
+      }
+    }
+  }
+  return { total, perCell };
+}
+
+// Score board up to a specific round (same round-order logic as computeAllScores).
+// Also returns per-row score earned specifically in `upTo` for the right-side labels.
+function scoreUpToRound(upTo) {
+  const tmp = Array(5).fill(null).map(() => Array(5).fill(null));
+  const perCell           = Array(5).fill(null).map(() => Array(5).fill(0));
+  const rowScoreThisRound = Array(5).fill(0);
+  let cumScore = 0;
+
+  for (let rnd = 1; rnd <= upTo; rnd++) {
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (board[r][c] && tileRound[r][c] === rnd) {
+          const s = scorePlacement(tmp, r, c);
+          perCell[r][c] = s;
+          cumScore += s;
+          if (rnd === upTo) rowScoreThisRound[r] += s;
+          tmp[r][c] = board[r][c];
+        }
+      }
+    }
+  }
+
+  return { perCell, rowScoreThisRound, cumScore };
+}
+
+// Score the board round-by-round (within each round: top row first, then down)
+function scoreBoardByRound(b, rounds) {
+  const tmp = Array(5).fill(null).map(() => Array(5).fill(null));
+  const roundTotals = {};
+
+  for (let rnd = 1; rnd <= maxRounds; rnd++) {
+    let roundScore = 0;
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (b[r][c] && rounds[r][c] === rnd) {
+          roundScore += scorePlacement(tmp, r, c);
+          tmp[r][c] = b[r][c];
+        }
+      }
+    }
+    if (roundScore > 0) roundTotals[rnd] = roundScore;
+  }
+  return roundTotals;
+}
+
+function calcBonuses(b) {
+  let rowBonus = 0, colBonus = 0, colorBonus = 0;
+  for (let r = 0; r < 5; r++) {
+    if (b[r].every(x => x)) rowBonus += 2;
+  }
+  for (let c = 0; c < 5; c++) {
+    if (b.every(r => r[c])) colBonus += 7;
+  }
+  for (const color of COLORS) {
+    let cnt = 0;
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) if (b[r][c] === color) cnt++;
+    if (cnt === 5) colorBonus += 10;
+  }
+  return { rowBonus, colBonus, colorBonus };
+}
+
+// ═══════════════════════════════════════
+//  RENDER BOARD
+// ═══════════════════════════════════════
+
+function renderBoard() {
+  // Decide which scoring to use
+  const isReplay = viewRound !== null;
+  let perCell, rowScoreThisRound, cumScore;
+
+  if (isReplay) {
+    ({ perCell, rowScoreThisRound, cumScore } = scoreUpToRound(viewRound));
+  } else {
+    const all = computeAllScores();
+    cumScore = all.total;
+    perCell  = all.perCell;
+    rowScoreThisRound = Array(5).fill(0);
+  }
+
+  const visibleBoard = isReplay
+    ? board.map((row, r) => row.map((v, c) => (tileRound[r][c] <= viewRound ? v : null)))
+    : board;
+
+  const { rowBonus, colBonus, colorBonus } = calcBonuses(visibleBoard);
+  const bonusTotal = showBonuses ? (rowBonus + colBonus + colorBonus) : 0;
+  const grand = cumScore + bonusTotal;
+
+  // ── Column labels ──
+  const colTop = document.getElementById('col-labels-top');
+  colTop.innerHTML = '';
+  // spacer for row label + gap
+  const spacer = document.createElement('span');
+  spacer.style.cssText = 'width:30px;display:inline-block;';
+  colTop.appendChild(spacer);
+  for (let c = 0; c < 5; c++) {
+    const s = document.createElement('span');
+    s.textContent = 'C' + (c+1);
+    colTop.appendChild(s);
+  }
+
+  // ── Replay banner ──
+  const container = document.getElementById('board-rows');
+  container.innerHTML = '';
+
+  if (isReplay) {
+    const banner = document.createElement('div');
+    banner.className = 'view-round-banner';
+    banner.innerHTML = `
+      <span style="font-weight:700;">Viewing through Round ${viewRound}</span>
+      <span style="color:#4aaa70;">— green tiles = Round ${viewRound} placements</span>
+      <button onclick="viewRound=null;renderBoard()">✕ Show All</button>
+    `;
+    container.appendChild(banner);
+  }
+
+  // ── Board rows ──
+  for (let r = 0; r < 5; r++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'wall-row-wrap';
+    wrap.style.alignItems = 'center';
+
+    const lbl = document.createElement('div');
+    lbl.className = 'row-lbl';
+    lbl.textContent = 'R' + (r+1);
+    wrap.appendChild(lbl);
+
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'wall-row';
+
+    for (let c = 0; c < 5; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+
+      const req    = WALL[r][c];
+      const placed = visibleBoard[r][c];
+      const rnd    = tileRound[r][c];
+
+      if (placed) {
+        cell.classList.add('filled-cell', 'bg-' + placed);
+        if (isReplay && rnd === viewRound)  cell.classList.add('highlight-round');
+        if (isReplay && rnd < viewRound)    cell.classList.add('past-round');
+        cell.draggable = !isReplay;
+
+        const inner = document.createElement('div');
+        inner.className = 'cell-inner';
+        inner.appendChild(createTilePattern(placed, false));
+        cell.appendChild(inner);
+
+        const badge = document.createElement('div');
+        badge.className = 'round-badge';
+        badge.textContent = 'R' + rnd;
+        badge.style.color = ROUND_COLORS[(rnd-1) % 5];
+        cell.appendChild(badge);
+
+        const scoreLbl = document.createElement('div');
+        scoreLbl.className = 'tile-score';
+        scoreLbl.textContent = '+' + perCell[r][c];
+        cell.appendChild(scoreLbl);
+
+      } else {
+        cell.classList.add('empty-cell', 'bg-' + req);
+
+        const inner = document.createElement('div');
+        inner.className = 'cell-inner';
+        inner.appendChild(createTilePattern(req, true));
+        cell.appendChild(inner);
+      }
+
+      // Events — disabled in replay mode (click shows round scores, not place)
+      if (!isReplay) {
+        cell.addEventListener('click', () => handleClick(r, c));
+        cell.addEventListener('dragstart', e => {
+          if (!board[r][c]) { e.preventDefault(); return; }
+          dragSrc = { r, c };
+          e.dataTransfer.effectAllowed = 'move';
+          setTimeout(() => cell.style.opacity = '0.5', 0);
+        });
+        cell.addEventListener('dragend', () => { cell.style.opacity = ''; dragSrc = null; });
+        cell.addEventListener('dragover', e => { e.preventDefault(); cell.classList.add('drag-target'); });
+        cell.addEventListener('dragleave', () => cell.classList.remove('drag-target'));
+        cell.addEventListener('drop', e => {
+          e.preventDefault();
+          cell.classList.remove('drag-target');
+          if (dragSrc) handleDrop(dragSrc.r, dragSrc.c, r, c);
+        });
+      }
+
+      rowDiv.appendChild(cell);
+    }
+
+    wrap.appendChild(rowDiv);
+
+    // ── Right-side row score (only in replay mode) ──
+    if (isReplay) {
+      const rowScoreEl = document.createElement('div');
+      rowScoreEl.className = 'row-score-right';
+      const pts = rowScoreThisRound[r];
+      rowScoreEl.textContent = pts > 0 ? '+' + pts : '';
+      rowScoreEl.title = pts > 0 ? `Row ${r+1} earned ${pts} pts in Round ${viewRound}` : `No tile placed in Row ${r+1} this round`;
+      wrap.appendChild(rowScoreEl);
+    }
+
+    container.appendChild(wrap);
+  }
+
+  // ── Score panel ──
+  document.getElementById('total-score-num').textContent = grand;
+  document.getElementById('sb-placement').textContent = cumScore;
+  const rowStyle  = !showBonuses ? 'opacity:0.28;text-decoration:line-through;' : '';
+  document.getElementById('sb-rows').textContent    = rowBonus   > 0 ? '+' + rowBonus   : '0';
+  document.getElementById('sb-cols').textContent    = colBonus   > 0 ? '+' + colBonus   : '0';
+  document.getElementById('sb-colors').textContent  = colorBonus > 0 ? '+' + colorBonus : '0';
+  document.getElementById('sb-row-rows').style.cssText   = rowStyle;
+  document.getElementById('sb-row-cols').style.cssText   = rowStyle;
+  document.getElementById('sb-row-colors').style.cssText = rowStyle;
+  // Update bonus toggle button appearance
+  const toggleBtn = document.getElementById('bonus-toggle');
+  if (toggleBtn) {
+    toggleBtn.textContent = showBonuses ? '✓ Bonuses ON' : '✗ Bonuses OFF';
+    toggleBtn.style.background = showBonuses ? '#1a6fc4' : '#2d1a1a';
+    toggleBtn.style.color      = showBonuses ? 'white'   : '#e94560';
+    toggleBtn.style.border     = showBonuses ? 'none'    : '1px solid #4a1a1a';
+  }
+
+  // ── Round chips (clickable replay buttons) ──
+  // Use the same unified scorer so chip totals always match the displayed score
+  const allRoundScores = computeAllScores().roundTotals;
+  const chips = document.getElementById('round-score-chips');
+  chips.innerHTML = '';
+  let anyRound = false;
+
+  for (let rnd = 1; rnd <= maxRounds; rnd++) {
+    if (allRoundScores[rnd]) {
+      anyRound = true;
+      const chip = document.createElement('div');
+      const isActive = viewRound === rnd;
+      chip.className = 'score-round-chip' + (isActive ? ' view-active' : '');
+      chip.title = isActive ? 'Click to show all rounds' : `Click to replay through Round ${rnd}`;
+      chip.innerHTML = `
+        <div class="rnd" style="color:${ROUND_COLORS[rnd-1]}">Round ${rnd} ${isActive ? '●' : ''}</div>
+        <div class="pts">+${allRoundScores[rnd]}</div>
+      `;
+      chip.addEventListener('click', () => {
+        viewRound = (viewRound === rnd) ? null : rnd;
+        renderBoard();
+      });
+      chips.appendChild(chip);
+    }
+  }
+
+  if (!anyRound) {
+    chips.innerHTML = '<span style="color:#4a6a88;font-size:12px;font-style:italic;">Place tiles to see round scores — click a round to replay it</span>';
+  }
+
+  renderRoundPips();
+}
+
+// ═══════════════════════════════════════
+//  INTERACTIONS
+// ═══════════════════════════════════════
+
+function setMaxRounds(val) {
+  maxRounds = parseInt(val);
+  if (currentRound > maxRounds) {
+    currentRound = maxRounds;
+  }
+  renderBoard();
+}
+
+function updateStrictToggle() {
+  const btn = document.getElementById('strict-toggle');
+  if (!btn) return;
+  if (strictMode) {
+    btn.textContent = '✓ 1-Tile-Per-Row ON';
+    btn.style.background = '#166534';
+    btn.style.color = '#86efac';
+    btn.style.border = '1px solid #166534';
+  } else {
+    btn.textContent = '✕ 1-Tile-Per-Row OFF';
+    btn.style.background = '#1a6fc4';
+    btn.style.color = 'white';
+    btn.style.border = 'none';
+  }
+}
+
+function handleClick(r, c) {
+  const req = WALL[r][c];
+
+  if (selectedColor === 'eraser') {
+    board[r][c] = null;
+    tileRound[r][c] = null;
+    renderBoard();
+    return;
+  }
+
+  if (board[r][c]) {
+    // Toggle off if same color, replace if different (if valid)
+    if (board[r][c] === selectedColor) {
+      board[r][c] = null;
+      tileRound[r][c] = null;
+    } else {
+      // Can't place different color on filled cell
+      flashCell(r, c, false);
+      return;
+    }
+  } else {
+    // Validate color matches wall requirement
+    if (req !== selectedColor) {
+      flashCell(r, c, false);
+      updateHint(`This cell needs ${req} — wrong color selected.`);
+      return;
+    }
+    // Strict mode: only 1 tile per row per round
+    if (strictMode) {
+      const rowAlreadyUsed = tileRound[r].some((rnd, col) => rnd === currentRound && col !== c);
+      if (rowAlreadyUsed) {
+        flashCell(r, c, false);
+        updateHint(`Strict mode: Row ${r+1} already has a tile in Round ${currentRound}.`);
+        return;
+      }
+    }
+    board[r][c] = selectedColor;
+    tileRound[r][c] = currentRound;
+  }
+
+  renderBoard();
+}
+
+function handleDrop(fr, fc, tr, tc) {
+  if (fr === tr && fc === tc) return;
+  const fromColor = board[fr][fc];
+  const toReq = WALL[tr][tc];
+
+  // Color must match destination wall requirement
+  if (fromColor !== toReq) {
+    flashCell(tr, tc, false);
+    return;
+  }
+
+  if (board[tr][tc]) {
+    // Swap if source color matches dest wall AND dest color matches source wall
+    if (board[tr][tc] === WALL[fr][fc]) {
+      [board[tr][tc], board[fr][fc]]           = [board[fr][fc], board[tr][tc]];
+      [tileRound[tr][tc], tileRound[fr][fc]]   = [tileRound[fr][fc], tileRound[tr][tc]];
+    } else {
+      flashCell(tr, tc, false);
+      return;
+    }
+  } else {
+    board[tr][tc]     = fromColor;
+    tileRound[tr][tc] = tileRound[fr][fc];
+    board[fr][fc]     = null;
+    tileRound[fr][fc] = null;
+  }
+
+  renderBoard();
+}
+
+function flashCell(r, c, valid) {
+  const sel = `[data-r="${r}"][data-c="${c}"]`;
+  const cell = document.querySelector(sel);
+  if (!cell) return;
+  const cls = valid ? 'drag-target' : 'invalid-drop';
+  cell.classList.add(cls);
+  setTimeout(() => cell.classList.remove(cls), 400);
+}
+
+function updateHint(msg) {
+  document.getElementById('color-hint').textContent = msg;
+  setTimeout(() => {
+    document.getElementById('color-hint').textContent =
+      'Select a color, then click a board cell to place it. Drag placed tiles to move them.';
+  }, 2500);
+}
+
+function clearBoard() {
+  board      = Array(5).fill(null).map(() => Array(5).fill(null));
+  tileRound  = Array(5).fill(null).map(() => Array(5).fill(null));
+  viewRound  = null;
+  renderBoard();
+}
+
+function clearRound() {
+  for (let r = 0; r < 5; r++)
+    for (let c = 0; c < 5; c++)
+      if (tileRound[r][c] === currentRound) {
+        board[r][c] = null;
+        tileRound[r][c] = null;
+      }
+  viewRound = null;
+  renderBoard();
+}
+
+// ═══════════════════════════════════════
+//  COLOR PICKER
+// ═══════════════════════════════════════
+
+function renderColorPicker() {
+  const picker = document.getElementById('color-picker');
+  picker.innerHTML = '';
+
+  for (const color of COLORS) {
+    const btn = document.createElement('div');
+    btn.className = 'color-btn' + (selectedColor === color ? ' active' : '');
+    btn.title = color.charAt(0).toUpperCase() + color.slice(1);
+    btn.style.background = COLOR_HEX[color];
+    const inner = document.createElement('div');
+    inner.className = 'cell-inner pattern-' + color;
+    btn.appendChild(inner);
+    btn.addEventListener('click', () => { selectedColor = color; renderColorPicker(); });
+    picker.appendChild(btn);
+  }
+
+  // Eraser
+  const eraser = document.createElement('div');
+  eraser.className = 'color-btn eraser-btn' + (selectedColor === 'eraser' ? ' active' : '');
+  eraser.innerHTML = '✕';
+  eraser.title = 'Eraser';
+  eraser.addEventListener('click', () => { selectedColor = 'eraser'; renderColorPicker(); });
+  picker.appendChild(eraser);
+}
+
+// ═══════════════════════════════════════
+//  ROUND PIPS
+// ═══════════════════════════════════════
+
+function renderRoundPips() {
+  const pips = document.getElementById('round-pips');
+  pips.innerHTML = '';
+  for (let i = 1; i <= maxRounds; i++) {
+    const hasAny = tileRound.some(row => row.includes(i));
+    const pip = document.createElement('div');
+    pip.className = 'round-pip' + (i === currentRound ? ' active' : (hasAny ? ' has-tiles' : ''));
+    pip.textContent = i;
+    pip.style.color = i === currentRound ? '' : ROUND_COLORS[i-1];
+    if (i === currentRound) pip.style.background = ROUND_COLORS[i-1];
+    pip.addEventListener('click', () => { currentRound = i; renderRoundPips(); });
+    pips.appendChild(pip);
+  }
+}
+
+// ═══════════════════════════════════════
+//  OPTIMIZER
+// ═══════════════════════════════════════
+
+// Generate all permutations of [0,1,2,3,4]
+function perms5() {
+  const result = [];
+  const a = [0,1,2,3,4];
+  function perm(arr, l) {
+    if (l === arr.length) { result.push([...arr]); return; }
+    for (let i = l; i < arr.length; i++) {
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+      perm(arr, l+1);
+      [arr[l], arr[i]] = [arr[i], arr[l]];
+    }
+  }
+  perm(a, 0);
+  return result; // 120 permutations
+}
+
+// Score a pattern: assignments[row] = [col in round1, col in round2, ...]
+// Placement order within each round: row 0 first, then row 1, etc. (Azul order)
+function scorePattern(assignments, numRows, numRounds) {
+  const b = Array(5).fill(null).map(() => Array(5).fill(null));
+  let total = 0;
+  const roundBreakdown = {};
+
+  for (let rd = 0; rd < numRounds; rd++) {
+    let rdScore = 0;
+    for (let row = 0; row < numRows; row++) {
+      const col = assignments[row][rd];
+      if (col !== undefined) {
+        const s = scorePlacement(b, row, col);
+        rdScore += s;
+        total += s;
+        b[row][col] = WALL[row][col];
+      }
+    }
+    roundBreakdown[rd+1] = rdScore;
+  }
+
+  const { rowBonus, colBonus, colorBonus } = calcBonuses(b);
+  return {
+    placement: total,
+    rowBonus, colBonus, colorBonus,
+    score: total + rowBonus + colBonus + colorBonus,
+    roundBreakdown,
+    board: b
+  };
+}
+
+let optimizerRun = 0; // a newer search cancels an older one
+
+async function runOptimizer() {
+  const run = ++optimizerRun;
+  const numRows  = parseInt(document.getElementById('opt-rows').value);
+  const numRounds = parseInt(document.getElementById('opt-rounds').value);
+  const topN     = parseInt(document.getElementById('opt-top').value);
+  const resultsDiv = document.getElementById('opt-results');
+
+  resultsDiv.innerHTML = '<div class="loading-msg">Computing… this may take a moment</div>';
+  await new Promise(r => setTimeout(r, 30));
+
+  const ALL_PERMS = perms5();
+
+  // Keep only the best patterns as we go: storing all 1.7 million would exhaust a phone's memory.
+  // Only the rounds being played count, so two patterns that differ later are the same one.
+  const unique = [], seen = new Set();
+  function keep(r, asgn) {
+    if (unique.length >= topN && r.score <= unique[unique.length - 1].score) return;
+    const played = asgn.map(a => a.slice(0, numRounds)), key = played.join('|');
+    if (seen.has(key)) return;
+    seen.add(key);
+    let at = unique.length;
+    while (at > 0 && unique[at - 1].score < r.score) at--;
+    unique.splice(at, 0, { ...r, assignments: played });
+    if (unique.length > topN) unique.pop();
+  }
+
+  if (numRows <= 3) {
+    // Full brute force: 120^numRows combos
+    // For 3 rows: 1,728,000 — fast enough
+    const total = Math.pow(ALL_PERMS.length, numRows);
+
+    function decode(idx) {
+      const out = [];
+      for (let i = 0; i < numRows; i++) {
+        out.push(ALL_PERMS[idx % 120]);
+        idx = Math.floor(idx / 120);
+      }
+      return out;
+    }
+
+    for (let i = 0; i < total; i++) {
+      const asgn = decode(i);
+      // Each round: take asgn[row][roundIdx]
+      keep(scorePattern(asgn, numRows, numRounds), asgn);
+      // Pause now and then so the page stays responsive
+      if (i % 100000 === 99999) {
+        resultsDiv.innerHTML = `<div class="loading-msg">Checked ${(i + 1).toLocaleString()} of ${total.toLocaleString()} patterns…</div>`;
+        await new Promise(r => setTimeout(r, 0));
+        if (run !== optimizerRun) return;
+      }
+    }
+
+  } else {
+    // Sampling for 4-5 rows (120^4 = 207M is too slow)
+    const SAMPLES = numRows === 4 ? 200000 : 100000;
+    resultsDiv.innerHTML = `<div class="loading-msg">Sampling ${SAMPLES.toLocaleString()} patterns for ${numRows} rows…</div>`;
+    await new Promise(r => setTimeout(r, 30));
+
+    for (let i = 0; i < SAMPLES; i++) {
+      const asgn = Array.from({length: numRows}, () => ALL_PERMS[Math.floor(Math.random() * 120)]);
+      keep(scorePattern(asgn, numRows, numRounds), asgn);
+      if (i % 25000 === 24999) {
+        await new Promise(r => setTimeout(r, 0));
+        if (run !== optimizerRun) return;
+      }
+    }
+  }
+
+  resultsDiv.innerHTML = `<div style="font-size:11px;color:#4a6a88;margin-bottom:8px;">
+    ${numRows <= 3 ? 'Exhaustive search complete' : 'Sampling complete (results approximate)'}
+    — top ${unique.length} patterns shown. Click any to load it onto the board.
+  </div>`;
+
+  unique.forEach((res, i) => {
+    const div = document.createElement('div');
+    div.className = 'opt-result' + (i === 0 ? ' rank1' : '');
+
+    // Pattern description
+    const patternLines = res.assignments.map((a, ri) => {
+      const rdLabels = a.map((col, rdIdx) => `Rd${rdIdx+1}→C${col+1}`).join('  ');
+      return `Row ${ri+1}: ${rdLabels}`;
+    }).join('\n');
+
+    // Round breakdown
+    const rdBreak = Object.entries(res.roundBreakdown)
+      .filter(([,v]) => v > 0)
+      .map(([k,v]) => `Rd${k}:+${v}`).join('  ');
+
+    div.innerHTML = `
+      <div class="opt-result-top">
+        <span class="opt-rank">#${i+1}</span>
+        <span class="opt-score">${res.score} pts</span>
+      </div>
+      <div class="opt-label">Placement: ${res.placement}  |  Row bonus: +${res.rowBonus}  |  Col bonus: +${res.colBonus}  |  Color bonus: +${res.colorBonus}</div>
+      <div class="opt-label" style="margin-top:2px;">${rdBreak}</div>
+      <div class="opt-pattern">${patternLines}</div>
+    `;
+
+    div.addEventListener('click', () => loadPattern(res.assignments, numRows, numRounds));
+    resultsDiv.appendChild(div);
+  });
+}
+
+function loadPattern(assignments, numRows, numRounds) {
+  board      = Array(5).fill(null).map(() => Array(5).fill(null));
+  tileRound  = Array(5).fill(null).map(() => Array(5).fill(null));
+  viewRound  = null;
+
+  for (let rd = 0; rd < numRounds; rd++) {
+    for (let row = 0; row < numRows; row++) {
+      const col = assignments[row][rd];
+      if (col !== undefined) {
+        board[row][col]     = WALL[row][col];
+        tileRound[row][col] = rd + 1;
+      }
+    }
+  }
+
+  renderBoard();
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+
+renderColorPicker();
+renderBoard();
+</script>
+</body>
+</html>

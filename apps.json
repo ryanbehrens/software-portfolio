@@ -103,6 +103,16 @@
       "stack": ["React", "Stockfish"]
     },
     {
+      "id": "azul-trainer",
+      "name": "Azul Trainer",
+      "tagline": "Find the highest-scoring wall",
+      "description": "A practice tool for the board game Azul, built to prepare for competition. Lay tiles and watch each round score itself, or let it test all 1.7 million ways to fill the top three rows and load the best ones onto the board.",
+      "category": "Games & hobbies",
+      "url": "https://ryanbehrens.vercel.app/azul-trainer/",
+      "image": "img/azul-trainer.jpg",
+      "stack": ["JavaScript", "Search algorithm", "SVG"]
+    },
+    {
       "id": "turnbot",
       "name": "Turnbot",
       "tagline": "Whose turn is it? Every phone knows",
