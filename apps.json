@@ -49,6 +49,16 @@
       "featured": true
     },
     {
+      "id": "space-explorer",
+      "name": "Space Explorer",
+      "tagline": "Drive a Mars rover on real Martian ground",
+      "description": "NASA's 3D models of Perseverance, Curiosity, Spirit, Opportunity and Ingenuity to spin and zoom, plus a driving game with real rover physics over terrain mapped from orbit.",
+      "category": "Games & hobbies",
+      "url": "https://space-explorer-wine-phi.vercel.app",
+      "image": "img/space-explorer.jpg",
+      "stack": ["React", "three.js", "Rapier physics", "NASA 3D data"]
+    },
+    {
       "id": "modbus-academy",
       "name": "Modbus Academy",
       "tagline": "Learn how industrial machines talk",
