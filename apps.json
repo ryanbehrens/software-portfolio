@@ -59,6 +59,16 @@
       "stack": ["React", "three.js", "Rapier physics", "NASA 3D data"]
     },
     {
+      "id": "ryan-behrens-games",
+      "name": "Ryan Behrens Games",
+      "tagline": "Free web games, starting on Mars",
+      "description": "My games site. First up is Rover Rescue: drive NASA's Perseverance rover over ramps and pits, collect iron for upgrades and keep the battery charged, on a phone or a computer.",
+      "category": "Games & hobbies",
+      "url": "https://ryan-behrens-games.vercel.app",
+      "image": "img/ryan-behrens-games.jpg",
+      "stack": ["React", "three.js", "Rapier physics"]
+    },
+    {
       "id": "modbus-academy",
       "name": "Modbus Academy",
       "tagline": "Learn how industrial machines talk",
