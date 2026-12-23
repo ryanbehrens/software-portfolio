@@ -8,11 +8,11 @@
 
   // ---------- theme ----------
   const root = document.documentElement;
+  // Dark unless the visitor has picked light.
   $(".theme").addEventListener("click", () => {
-    const dark = root.dataset.theme
-      ? root.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const dark = root.dataset.theme !== "light";
     root.dataset.theme = dark ? "light" : "dark";
+    $('meta[name="theme-color"]').content = dark ? "#F6F8FB" : "#0E1420";
     try { localStorage.setItem("theme", root.dataset.theme); } catch {}
   });
 

@@ -8,8 +8,7 @@
 <meta property="og:title" content="Case study: Second String sub plans">
 <meta property="og:description" content="The problem, user flow, wireframes and design decisions behind Second String's automatic injury subs.">
 <meta property="og:image" content="/case-studies/second-string/img/flow.jpg">
-<meta name="theme-color" content="#F6F8FB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0E1420">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +16,12 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/case-studies/case.css">
 <script>
-  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  // The site opens dark. Apply a saved choice before first paint so the page doesn't flash.
+  try {
+    const t = localStorage.getItem("theme");
+    if (t) document.documentElement.dataset.theme = t;
+    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#F6F8FB";
+  } catch {}
 </script>
 </head>
 <body>
