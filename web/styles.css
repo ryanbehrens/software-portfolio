@@ -1,47 +1,6 @@
 /* ---------- tokens ---------- */
+/* Dark is the default. Light only when the visitor picks it with the toggle. */
 :root {
-  color-scheme: light;
-  --bg: #F6F8FB;
-  --surface: #FFFFFF;
-  --surface-2: #EDF1F7;
-  --ink: #15233B;           /* deep navy instead of black */
-  --ink-2: #44526A;
-  --muted: #74819A;
-  --line: #DFE5EE;
-  --accent: #3A5BD9;        /* confident blue, used sparingly */
-  --accent-ink: #FFFFFF;
-  --up: #23986A;
-  --slow: #C98A12;
-  --partial: #D9A441;
-  --down: #D2453A;
-  --unknown: #D3DAE5;
-  --shadow: 0 1px 2px rgb(21 35 59 / .06), 0 12px 32px -12px rgb(21 35 59 / .20);
-  --radius: 14px;
-  --serif: "Fraunces", Georgia, serif;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --bg: #0E1420;
-    --surface: #151D2B;
-    --surface-2: #1D2738;
-    --ink: #E9EEF6;
-    --ink-2: #B4BFD0;
-    --muted: #8391A8;
-    --line: #253144;
-    --accent: #7D9BFF;
-    --accent-ink: #0B1222;
-    --up: #3FC08A;
-    --slow: #E0A63A;
-    --partial: #D8AE55;
-    --down: #E8604F;
-    --unknown: #2A3548;
-    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6);
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #0E1420;
   --surface: #151D2B;
@@ -58,6 +17,28 @@
   --down: #E8604F;
   --unknown: #2A3548;
   --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 16px 40px -16px rgb(0 0 0 / .6);
+  --radius: 14px;
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F6F8FB;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1F7;
+  --ink: #15233B;           /* deep navy instead of black */
+  --ink-2: #44526A;
+  --muted: #74819A;
+  --line: #DFE5EE;
+  --accent: #3A5BD9;        /* confident blue, used sparingly */
+  --accent-ink: #FFFFFF;
+  --up: #23986A;
+  --slow: #C98A12;
+  --partial: #D9A441;
+  --down: #D2453A;
+  --unknown: #D3DAE5;
+  --shadow: 0 1px 2px rgb(21 35 59 / .06), 0 12px 32px -12px rgb(21 35 59 / .20);
 }
 
 /* ---------- base ---------- */
@@ -112,13 +93,9 @@ p { margin: 0; }
   display: grid; place-items: center; cursor: pointer;
 }
 .theme svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.theme .moon { display: none; }
-:root[data-theme="dark"] .theme .sun { display: none; }
-:root[data-theme="dark"] .theme .moon { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme .sun { display: none; }
-  :root:not([data-theme="light"]) .theme .moon { display: block; }
-}
+.theme .sun { display: none; }
+:root[data-theme="light"] .theme .sun { display: block; }
+:root[data-theme="light"] .theme .moon { display: none; }
 
 /* ---------- buttons, pills, tags ---------- */
 .btn {

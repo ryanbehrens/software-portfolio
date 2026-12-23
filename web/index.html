@@ -8,16 +8,19 @@
 <meta property="og:title" content="Ryan Behrens · Product Engineer">
 <meta property="og:description" content="Live apps I designed, built and shipped, with real-time status.">
 <meta property="og:image" content="/img/second-string.jpg">
-<meta name="theme-color" content="#F6F8FB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1420" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0E1420">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script>
-  // Apply the saved theme before first paint so the page doesn't flash.
-  try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  // The site opens dark. Apply a saved choice before first paint so the page doesn't flash.
+  try {
+    const t = localStorage.getItem("theme");
+    if (t) document.documentElement.dataset.theme = t;
+    if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#F6F8FB";
+  } catch {}
 </script>
 </head>
 <body>
