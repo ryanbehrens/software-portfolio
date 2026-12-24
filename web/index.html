@@ -21,6 +21,15 @@
     if (t) document.documentElement.dataset.theme = t;
     if (t === "light") document.querySelector('meta[name="theme-color"]').content = "#F6F8FB";
   } catch {}
+  // A refresh opens at the top. The app cards are drawn by script after load,
+  // so the browser's own scroll restore lands on the short page and then gets
+  // pushed to the bottom as the cards appear. A #link left in the address bar
+  // by the menu would also jump down again. A fresh visit to a #link still works.
+  try {
+    history.scrollRestoration = "manual";
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type === "reload" && location.hash) history.replaceState(null, "", location.pathname + location.search);
+  } catch {}
 </script>
 </head>
 <body>
