@@ -69,6 +69,17 @@
       "stack": ["React", "three.js", "Rapier physics"]
     },
     {
+      "id": "bolt-brawl",
+      "name": "Bolt Brawl",
+      "tagline": "Robot fighting, phone to phone",
+      "description": "Seven battle robots, each with its own fighting style, special moves and home arena. Fight the computer, or send a friend an invite link and battle online.",
+      "category": "Games & hobbies",
+      "url": "https://ryan-behrens-games.vercel.app/bolt-brawl",
+      "image": "img/bolt-brawl.jpg",
+      "stack": ["three.js", "WebRTC", "Blender"],
+      "monitor": false
+    },
+    {
       "id": "modbus-academy",
       "name": "Modbus Academy",
       "tagline": "Learn how industrial machines talk",
